@@ -93,7 +93,9 @@ def to_markdown(result, products):
 def split_cells(line):
     """Cells between the outer pipes, unstripped; ignores `\\|` and pipes inside backtick spans."""
     cells, cur, in_code, i = [], "", False, 0
-    body = line.strip()[1:-1]
+    body = line.strip()
+    body = body[1:] if body.startswith("|") else body
+    body = body[:-1] if body.endswith("|") and not body.endswith("\\|") else body
     while i < len(body):
         ch = body[i]
         if ch == "\\" and body[i + 1:i + 2] == "|":

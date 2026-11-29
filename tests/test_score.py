@@ -209,3 +209,10 @@ class CliTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SplitCellsEdges(unittest.TestCase):
+    def test_outer_pipes_optional(self):
+        self.assertEqual([c.strip() for c in score.split_cells("| a | b")], ["a", "b"])
+        self.assertEqual([c.strip() for c in score.split_cells("a | b |")], ["a", "b"])
+        self.assertEqual([c.strip() for c in score.split_cells("| a | b |")], ["a", "b"])
