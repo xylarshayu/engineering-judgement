@@ -109,7 +109,7 @@ def main():
     for key, ts in (read_extra(args.extra_terms, aliases) if args.extra_terms else {}).items():
         terms.setdefault(key, []).extend(ts)
 
-    masks = {m.rstrip("/") for path in args.mask for m in (path, os.path.realpath(path))}
+    masks = {m.rstrip("/") for path in args.mask for m in (path, os.path.realpath(path))} - {""}
     masks = sorted(masks, key=len, reverse=True)
 
     def scrub(s):
