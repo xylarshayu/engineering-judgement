@@ -75,4 +75,4 @@ TypeScript and JavaScript are measured on every facts row. Other stacks are meas
 
 ## Done
 
-A run is done only when every page has a source check with dispositions, the pages are rendered with `--fresh`, and `python3 <SKILL>/scripts/check_run.py <RUN> [--terms <file>]` exits 0. Then hand over the three `index.html` files, Methodology first.
+A run is done only when every page has a source check with dispositions, the pages are rendered with `--fresh`, and `python3 <SKILL>/scripts/check_run.py <RUN> [--terms <file>]` exits 0. Then hand over the three `index.html` files, Methodology first. If the user asked for facts only, still run the full method (the facts page cites the same run) and hand over the Facts page on its own; the other two stay available.
