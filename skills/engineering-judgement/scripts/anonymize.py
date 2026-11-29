@@ -11,11 +11,17 @@ from datetime import datetime, timezone
 from metrics import read_manifest
 
 BARE = ""  # terms key for leak-check-only terms
+GENERIC = {"api", "app", "web", "ui", "server", "client", "backend", "frontend", "service", "core", "common", "shared",
+           "docs", "empty", "scratch", "infra", "lib", "cli", "admin", "mobile", "worker", "gateway", "site", "portal"}
 
 
 def alias_map(products, seed):
-    ordered = sorted(products, key=lambda p: hashlib.sha256((seed + p).encode()).hexdigest())
-    return {p: f"Project-{chr(ord('A') + i)}" for i, p in enumerate(ordered)}
+    names, salt = sorted(products), seed
+    while True:
+        ordered = sorted(names, key=lambda p: hashlib.sha256((salt + p).encode()).hexdigest())
+        if len(names) < 2 or ordered != names:  # letters must not follow the alphabetical order of names
+            return {p: f"Project-{chr(ord('A') + i)}" for i, p in enumerate(ordered)}
+        salt += "#"
 
 
 TOKEN = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|[0-9]+")
@@ -34,7 +40,7 @@ def pattern(words):
     words = sorted({w for w in words if TOKEN.search(w)}, key=len, reverse=True)
     if not words:
         return None
-    return re.compile(r"(?<![A-Za-z0-9])(?:" + "|".join(map(term_pattern, words)) + r")(?![A-Za-z0-9])", re.I)
+    return re.compile(r"(?<![A-Za-z0-9_])(?:" + "|".join(map(term_pattern, words)) + r")(?![A-Za-z0-9_])", re.I)
 
 
 def anonymize(text, terms, aliases, repos=None):
@@ -101,11 +107,15 @@ def main():
     for p in products:
         for r in repos[p]:
             owners.setdefault(norm(r), set()).add(p)
-    shared = {k for k, v in owners.items() if len(v) > 1 and not any(norm(p) == k for p in products)}
+    names = {norm(p) for p in products}
+    shared = {k for k, v in owners.items() if len(v) > 1 and k not in names}
     for k in sorted(shared):
         print(f"notice: repo name {k!r} is shared by {len(owners[k])} products; not replaced or leak-checked",
               file=sys.stderr)
-    terms = {p: [p] + [r for r in repos[p] if norm(r) not in shared] for p in products}
+    generic = (GENERIC & owners.keys()) - shared - names
+    for k in sorted(generic):
+        print(f"notice: repo name {k!r} is a generic word; not replaced or leak-checked", file=sys.stderr)
+    terms = {p: [p] + [r for r in repos[p] if norm(r) not in shared | generic] for p in products}
     for key, ts in (read_extra(args.extra_terms, aliases) if args.extra_terms else {}).items():
         terms.setdefault(key, []).extend(ts)
 

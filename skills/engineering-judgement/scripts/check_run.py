@@ -16,6 +16,8 @@ TAGS = ("[read]", "[ran]", "[script]", "[inferred]", "[n/a: ")
 PATH_MARKERS = ("/home/", "/Users/", "C:\\Users", "C:\\\\Users")
 FRESH_MARKERS = (re.compile(r'<[a-z][^>]*\sdata-pf-changed='), re.compile(r'<script[^>]*\sid=["\']?pf-changes\b'))
 DIRECTION = re.compile(r'^<span title="[^"]*">[↑↓◦]</span>')
+STAMP = re.compile(r"^fixed-before-scores: (\S+)$", re.M)
+CODE = re.compile(r"<(script|style)\b(?![^>]*type=[\"']?application/json)[^>]*>.*?</\1\s*>", re.S | re.I)
 
 
 def read(path):
@@ -29,7 +31,14 @@ def parse_time(s):
 
 
 def read_terms(path):
-    return [t for t in (line.strip() for line in read(path).splitlines()) if t and not t.startswith("#")]
+    """(line number, term) pairs; failures name the number so output never shows a private term."""
+    return [(n, t) for n, t in enumerate((line.strip() for line in read(path).splitlines()), 1)
+            if t and not t.startswith("#")]
+
+
+def page_text(path):
+    text = read(path)
+    return CODE.sub("", text) if path.endswith(".html") else text
 
 
 def page_file(run, page, name):
@@ -49,13 +58,17 @@ def check_order(run):
     path = os.path.join(run, "aggregation.md")
     if not os.path.isfile(path):
         return ["check 2: aggregation.md is missing"]
-    m = re.search(r"fixed-before-scores:\s*(\S+)", read(path))
-    if not m:
+    found = STAMP.findall(read(path))
+    if not found:
         return ["check 2: aggregation.md has no fixed-before-scores stamp"]
-    try:
-        stamp = parse_time(m.group(1))
-    except ValueError:
-        return [f"check 2: unparseable stamp {m.group(1)!r}"]
+    for raw in found:
+        try:
+            stamp = parse_time(raw)
+            break
+        except ValueError:
+            continue
+    else:
+        return [f"check 2: unparseable stamp {found[0]!r}"]
     files = sorted(glob.glob(os.path.join(run, "scoring", "*.json")))
     if not files:
         return ["check 2: no scoring/*.json to compare against"]
@@ -69,7 +82,7 @@ def check_order(run):
             out.append(f"check 2: scoring/{name} has no valid generated_at")
             continue
         if not stamp < generated:
-            out.append(f"check 2: aggregation stamp {m.group(1)} is not earlier than scoring/{name} generated_at")
+            out.append(f"check 2: aggregation stamp {raw} is not earlier than scoring/{name} generated_at")
     return out
 
 
@@ -101,11 +114,11 @@ def check_not_checked(run):
 def check_leaks(run, terms):
     out = []
     for p in existing(run, ("index.html",)):
-        text = read(p)
+        text = page_text(p)
         out += [f"check 6: local path {m!r} in {os.path.relpath(p, run)}" for m in PATH_MARKERS if m in text]
     for p in existing(run, ("plan.md", "index.html")):
-        low = read(p).lower()
-        out += [f"check 6: term {t!r} in {os.path.relpath(p, run)}" for t in terms if t.lower() in low]
+        low = page_text(p).lower()
+        out += [f"check 6: term #{n} in {os.path.relpath(p, run)}" for n, t in terms if t.lower() in low]
     return out
 
 
@@ -155,7 +168,7 @@ def check_bundle(run, terms):
         except UnicodeDecodeError:
             text = ""
         both = rel + "\n" + text
-        out += [f"check 10: term {t!r} in bundle {rel}" for t in terms if t.lower() in both.lower()]
+        out += [f"check 10: term #{n} in bundle {rel}" for n, t in terms if t.lower() in both.lower()]
         out += [f"check 10: product {t!r} in bundle {rel}" for t in leaks(both, products)]
     return out
 

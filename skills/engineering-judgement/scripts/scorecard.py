@@ -55,8 +55,7 @@ def aggregate(matrices):
     for p in cells["engineering"]:
         eng = mean(list(cells["engineering"][p].values()))
         des = mean(list(cells["design"][p].values()))
-        means[p] = {"engineering": round(eng, 2), "design": round(des, 2),
-                    "combined": round(0.5 * eng + 0.5 * des, 2)}
+        means[p] = {"engineering": eng, "design": des, "combined": 0.5 * eng + 0.5 * des}
     return {**cells, "means": means, "disagreements": disagreements}
 
 

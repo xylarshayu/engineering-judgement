@@ -121,6 +121,11 @@ class CheckRunTest(unittest.TestCase):
         out = self.failures()
         self.assertTrue(any(f.startswith("check 2:") and "score.json" in f for f in out), out)
 
+    def test_stamp_ignores_prose_and_placeholder(self):
+        write(self.path("aggregation.md"), "# Aggregation\n\nThe last line of the copy is `fixed-before-scores: <time>`.\n"
+              f"\nfixed-before-scores: <time>\n\nfixed-before-scores: {STAMP}\n")
+        self.assertEqual(self.failures(), [])
+
     def test_missing_aggregation(self):
         os.remove(self.path("aggregation.md"))
         self.assertFails(2)
@@ -165,6 +170,24 @@ class CheckRunTest(unittest.TestCase):
     def test_term_in_plan(self):
         self.edit("pages/health/plan.md", "# Health", "# Health ZebraCorp")
         self.assertFails(6)
+
+    def test_term_in_vendored_code_ignored(self):
+        self.edit("pages/health/index.html", "<body", "<script>var zebracorp = '/home/x';</script>"
+                  "<style>.zebracorp{}</style><body")
+        self.assertEqual(self.failures(), [])
+
+    def test_term_in_page_text(self):
+        self.edit("pages/health/index.html", "<body", "<p>ZebraCorp</p><body")
+        self.assertFails(6)
+
+    def test_term_reported_by_number(self):
+        self.edit("pages/health/plan.md", "# Health", "# Health ZebraCorp")
+        r = subprocess.run([sys.executable, SCRIPT, self.run_dir, "--terms", self.terms], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("check 6: term #3 in pages/health/plan.md", r.stdout)
+        self.assertNotIn(TERM, (r.stdout + r.stderr).lower())
+        write(self.path("judging", "bundle", "Project-A.md"), "zebracorp shows\n")
+        self.assertIn("check 10: term #3 in bundle Project-A.md", self.failures())
 
     def test_unscrubbed_source_path_is_caught(self):
         d = os.path.join(self.base, "home", "x")

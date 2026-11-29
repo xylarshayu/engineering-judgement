@@ -47,6 +47,13 @@ class ScorecardTests(unittest.TestCase):
         m = scorecard.aggregate(matrices(6, [6, 6], 7, [7]))["means"]["A"]
         self.assertEqual(m, {"engineering": 6.0, "design": 7.0, "combined": 6.5})
 
+    def test_table_rounds_once(self):
+        eng = {f"d{i}": 4 if i < 2 else 3 for i in range(13)}
+        self.assertEqual(sum(eng.values()), 41)
+        m = {"engineering": {"verifier": {"A": eng}, "judges": [{"A": eng}, {"A": eng}]},
+             "design": {"verifier": {"A": {"x": 3}}, "judges": [{"A": {"x": 3}}]}}
+        self.assertIn("| A | 3.2 | 3.0 | 3.1 |", scorecard.to_markdown(scorecard.aggregate(m)))
+
     def test_disagreement_listed(self):
         r = scorecard.aggregate(matrices(5, [8, 6], 7, [7]))
         self.assertEqual(r["disagreements"], [{"pass": "engineering", "product": "A", "dim": "x", "spread": 3}])

@@ -80,6 +80,30 @@ class AnonymizeTest(Workspace):
         self.assertTrue(any(o != letters for o in orders))
         self.assertEqual(sorted(orders[0]), letters)
 
+    def test_sorted_order_reshuffled(self):
+        names = ["alpha", "bravo", "charlie"]
+        identity = sorted(names, key=lambda p: anonymize.hashlib.sha256(("seed4" + p).encode()).hexdigest())
+        self.assertEqual(identity, names)
+        m = anonymize.alias_map(names, "seed4")
+        self.assertNotEqual([m[n] for n in names], ["Project-A", "Project-B", "Project-C"])
+        self.assertEqual(sorted(m.values()), ["Project-A", "Project-B", "Project-C"])
+        self.assertEqual(anonymize.alias_map(names, "seed4"), m)
+
+    def test_underscore_is_part_of_a_word(self):
+        terms, aliases, repos = {"acme": ["acme", "ledger"]}, {"acme": "Project-A"}, {"acme": ["ledger"]}
+        out = anonymize.anonymize("ledger_rules, ledger and acme_key", terms, aliases, repos)
+        self.assertEqual(out, "ledger_rules, Project-A repo 1 and acme_key")
+        self.assertEqual(anonymize.leaks("ledger_rules and acme_key", terms), [])
+
+    def test_generic_repo_name_untouched(self):
+        self.write("reports/r.md", "api_contract_discipline: the api and acme-web of Acme\n")
+        res = self.run_cli([("Acme", "api"), ("Acme", "acme-web"), ("Zed", "zed-core")])
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertEqual(res.stderr.count("notice: repo name 'api'"), 1)
+        alias = self.alias("Acme")
+        with open(self.path("bundle", "r.md")) as f:
+            self.assertEqual(f.read(), f"api_contract_discipline: the api and {alias} repo 1 of {alias}\n")
+
     def test_paths_masked(self):
         self.write("reports/Acme/r.md", "see /tmp/x/acme-web/src and Acme\n")
         res = self.run_cli([("Acme", "acme-web")], "--mask", "/tmp/x")
