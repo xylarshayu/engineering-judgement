@@ -39,7 +39,7 @@ Closing json block:
 
 ## Solo mode
 
-Same inputs, outputs and limits. Replace the second paragraph of the prompt with:
+Inputs are the named reports in `<RUN>/reports/engineering/` (solo mode skips anonymization); outputs and limits are the same. Replace the second paragraph of the prompt with:
 
 ```text
 Score each product on every dimension below, 1 to 10, against the calibration alone: 5 = typical mid-size

@@ -185,7 +185,8 @@ def analyze_repo(path, gh_slug=None):
         notes.append("churn_90d_top: not a git repo")
 
     return {
-        "loc": loc, "languages": dict(sorted(langs.items())), "files_app": files_app, "files_over_500": files_over_500,
+        "loc": loc, "languages": dict(sorted(langs.items())),
+        "app_languages": dict(sorted(app_langs.items())), "files_app": files_app, "files_over_500": files_over_500,
         "tests": tests, "signals_per_1000": signals, "signals_reason": signals_reason, "ci": ci,
         "infra": {"dockerfiles": dockerfiles, "install_in_dockerfile": installs,
                   "run_as_non_root": (nonroot == dockerfiles) if dockerfiles else None},

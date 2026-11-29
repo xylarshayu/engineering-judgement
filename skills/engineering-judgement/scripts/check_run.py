@@ -137,6 +137,10 @@ def check_scorecard(run):
 
 
 def check_bundle(run, terms):
+    manifest = os.path.join(run, "MANIFEST.tsv")
+    products = {p: [p] for p, _ in read_manifest(manifest)} if os.path.isfile(manifest) else {}
+    if 0 < len(products) <= 2:
+        return []  # solo mode has no blind judging
     bundle = os.path.join(run, "judging", "bundle")
     files = [os.path.join(dp, fn) for dp, _, fns in os.walk(bundle) for fn in fns]
     if not files:
@@ -144,8 +148,6 @@ def check_bundle(run, terms):
     out = []
     if glob.glob(os.path.join(run, "judging", "**", "alias-map.json"), recursive=True):
         out.append("check 10: alias-map.json is under judging/")
-    manifest = os.path.join(run, "MANIFEST.tsv")
-    products = {p: [p] for p, _ in read_manifest(manifest)} if os.path.isfile(manifest) else {}
     for f in files:
         rel = os.path.relpath(f, bundle)
         try:

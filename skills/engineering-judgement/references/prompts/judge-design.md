@@ -26,7 +26,7 @@ Closing json block: the same keys as the engineering judge, with `"judge": "desi
 
 ## Solo mode
 
-Same inputs, outputs and limits. Replace the scoring paragraph with:
+Inputs are the named reports in `<RUN>/reports/design/` (solo mode skips anonymization); outputs and limits are the same. Replace the scoring paragraph with:
 
 ```text
 Score each product on all 8 dimensions against the calibration alone: 5 = typical, 8 = strong professional

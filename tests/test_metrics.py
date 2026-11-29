@@ -80,6 +80,7 @@ class MetricsTest(unittest.TestCase):
         self.assertEqual(r["tests"]["assertions"], 2)
         self.assertEqual(r["tests"]["test_files"], 1)
         self.assertEqual(r["languages"], {".ts": 12})
+        self.assertEqual(r["app_languages"], {".ts": 5})
         self.assertEqual((r["ci"]["github_workflows"], r["ci"]["other_ci_files"]), (1, 0))
         self.assertEqual(r["infra"], {"dockerfiles": 1, "install_in_dockerfile": 0, "run_as_non_root": False})
 

@@ -84,7 +84,7 @@ Per-repo rates combine into one product value weighted by the repo's denominator
 | Code size and habits | App files of 500 lines or more, per 100 app files | ↓ | [script] | `files_over_500` / `files_app` x 100, summed first |
 | Code size and habits | `eslint-disable` per 1,000 app lines | ↓ | [script] | `signals_per_1000.lint_disable` |
 | Code size and habits | Empty `catch {}` per 1,000 app lines | ↓ | [script] | `signals_per_1000.empty_catch` |
-| Type safety | TypeScript share of JS and TS lines | ↑ | [script] | Total TS lines over total JS and TS app lines, x 100. Per repo, JS and TS lines = `ts_lines / ts_share`; a repo with `applicable: false` adds its JS app lines, counted by a stated rule |
+| Type safety | TypeScript share of JS and TS lines | ↑ | [script] | From metrics.json `app_languages`, summed over the product's repos: (`.ts` + `.tsx`) over (`.ts` + `.tsx` + `.js` + `.jsx` + `.mjs` + `.cjs`), x 100 |
 | Type safety | `as any` per 1,000 TypeScript lines | ↓ | [script] | `per_1000.as_any` in typesafety.json |
 | Type safety | `: any`, `<any>`, `any[]` per 1,000 TypeScript lines | ↓ | [script] | `per_1000.any_annotation` |
 | Type safety | `as unknown as` per 1,000 TypeScript lines | ↓ | [script] | `per_1000.as_unknown_as` |

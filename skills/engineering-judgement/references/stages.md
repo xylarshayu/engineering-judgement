@@ -35,5 +35,5 @@ Every JSON file under `<RUN>/scoring/` carries `"generated_at"`. The scripts wri
 ## Solo mode (1 or 2 products)
 
 - **Facts:** in `rows.json`, give each up or down row the `threshold` from `references/thresholds.md` (`{"meets": n, "partial": n}`). A changed bar carries a reason and the page says so. `score.py` scores against the bars and drops a row with no bar. The facts page prints each row's bar.
-- **Judging:** keep the verifier and the integrity critic. Judges use the solo sections of their prompts: they score against the calibration and do not rank. Still run stage 9: one letter hides little, but judges then read only the bundle, and check 10 requires it.
+- **Judging:** keep the verifier and the integrity critic. Judges use the solo sections of their prompts: they score against the calibration and do not rank. Skip stage 9: with one or two products a letter hides nothing, so judges read the named reports in `<RUN>/reports/<pass>/`, and check 10 does not apply.
 - **Health page:** the template's solo notes apply: no ranks, no cross-learning chapter. With two products, both are shown side by side but read against the calibration, not against each other.

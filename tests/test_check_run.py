@@ -59,7 +59,7 @@ class CheckRunTest(unittest.TestCase):
             raise unittest.SkipTest(f"present renderer not found at {RENDERER}; set PRESENT_RENDERER")
         cls.base = tempfile.mkdtemp()
         run = cls.template = os.path.join(cls.base, "template")
-        write(os.path.join(run, "MANIFEST.tsv"), "product\trepo\nZebraCorp\tzebra-api\n")
+        write(os.path.join(run, "MANIFEST.tsv"), "product\trepo\nZebraCorp\tzebra-api\nOtterWorks\totter-web\nKiteLabs\tkite-svc\n")
         write(os.path.join(run, "aggregation.md"), f"# Aggregation\n\nfixed-before-scores: {STAMP}\n")
         for name in ("score", "scorecard"):
             write(os.path.join(run, "scoring", f"{name}.json"), json.dumps({"generated_at": LATER}))
@@ -211,6 +211,11 @@ class CheckRunTest(unittest.TestCase):
     def test_empty_bundle(self):
         os.remove(self.path("judging", "bundle", "Project-A.md"))
         self.assertFails(10)
+
+    def test_solo_run_needs_no_bundle(self):
+        write(self.path("MANIFEST.tsv"), "product\trepo\nZebraCorp\tzebra-api\n")
+        shutil.rmtree(self.path("judging"))
+        self.assertEqual([f for f in check_run.check(self.run_dir) if f.startswith("check 10:")], [])
 
     def test_alias_map_under_judging(self):
         write(self.path("judging", "alias-map.json"), "{}")
