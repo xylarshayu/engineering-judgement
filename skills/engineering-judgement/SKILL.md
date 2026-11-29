@@ -34,9 +34,7 @@ Every run meets all eleven, each shown by an artifact: [`references/properties.m
 Follow [`references/stages.md`](references/stages.md): scope, fix the rules, measure, caveats, facts, engineering and design evaluation, verify, anonymize (comparative), judge, synthesize, critique, methodology page, source checks, render. It lists what each stage reads, writes and runs. Map the stages onto your tool with [`references/orchestration.md`](references/orchestration.md). Non-negotiables:
 
 - Every model stage gets one filled prompt from `references/prompts/`, saved as `<RUN>/prompts/<stem>--<product or pass or n>.md` before it is sent (for example `verifier--<product>.md`, `facts-collector--part-2.md`, `judge-engineering--1.md`, `source-checker--facts-1.md`).
-- Producer stages may share one session. Verifiers, judges, the integrity critic and source checkers must each be a fresh session. The design evaluator never shares a session with the engineering evaluators, because design never reads engineering.
-- Checkers (verifiers, judges, integrity critic, source checkers) use a different model family from producers where your tool offers one.
-- `scorecard.py init-rules <RUN>` runs before any score or judge file exists.
+- Sessions, models and order follow [`references/orchestration.md`](references/orchestration.md): checkers are fresh sessions, on a different model family where your tool offers one, and `scorecard.py init-rules <RUN>` runs before any report, judge or score file exists.
 - Pages follow [`references/pages.md`](references/pages.md) and the plans in `references/templates/`; aggregation follows [`references/aggregation.md`](references/aggregation.md).
 
 ## Claude Code

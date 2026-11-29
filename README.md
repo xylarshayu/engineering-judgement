@@ -49,7 +49,7 @@ Every run meets these eleven properties, and each leaves an artifact that shows 
 | 4 | **Cost to run is a finding.** A suite that cannot run or needs undocumented setup is recorded as a fact about the product. |
 | 5 | **One rule for every product.** A row that cannot apply equally is dropped from the score, with the reason. |
 | 6 | **Producer and checker differ.** Verifiers, judges and critics are fresh sessions on a different model where the tool offers one. |
-| 7 | **Blind judging** in comparative mode: judges read letter-anonymized reports, and the anonymizer fails on any leak. |
+| 7 | **Blind judging** in comparative mode: judges read letter-anonymized reports, and the anonymizer fails on any listed name or term. |
 | 8 | **Aggregation fixed before any score**, stamped in the run folder, and every cell recomputable. |
 | 9 | **A separate source checker on every page**, with findings applied on merits in both directions. |
 | 10 | **No requester stake leaks.** No stage is told who asked or which product they care about. |

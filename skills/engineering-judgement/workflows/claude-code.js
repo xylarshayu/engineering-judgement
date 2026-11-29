@@ -217,7 +217,8 @@ async function health() {
 function methodology() {
   const models = sameModel
     ? `one model (${M.producer || M.checker || 'the session model'}) for every stage; fresh sessions that never ` +
-      'see the producer\'s reasoning are the minimum here, and the page must say so'
+      'see the producer\'s reasoning are the minimum here, and the page must say so, giving each checker\'s model as ' +
+      '"same model family, fresh session"'
     : `producers (facts collector, evaluators, synthesis, page authors): ${M.producer}; checkers (verifiers, ` +
       `judges, integrity critic, source checkers): ${M.checker}`
   return run([

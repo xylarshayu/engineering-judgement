@@ -43,7 +43,7 @@ and, where a near miss is likely, a case that must not fire, with `"expect_skill
 
 ## Adding an orchestration mapping
 
-A mapping runs the stages in `references/stages.md` and keeps every rule in `references/orchestration.md`: fresh sessions per stage, checkers on a different model where the tool offers one, comparative judges given only a copy of their bundle outside the run folder, `scorecard.py init-rules` before any score, and `check_run.py` as the last step. Put it in `skills/engineering-judgement/workflows/<tool>.<ext>`, say which tool and version it was run with, and attach the `check_run.py` output of a run on the fixture repos.
+A mapping runs the stages in `references/stages.md` and keeps every rule in `references/orchestration.md`: fresh sessions per stage, checkers on a different model where the tool offers one, comparative judges given only a copy of their bundle outside the run folder, `scorecard.py init-rules` before any report or score, and `check_run.py` as the last step. Put it in `skills/engineering-judgement/workflows/<tool>.<ext>`, say which tool and version it was run with, and attach the `check_run.py` output of a run on the fixture repos.
 
 ## Before opening a pull request
 

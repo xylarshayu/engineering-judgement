@@ -2,6 +2,8 @@
 
 `evals/run.mjs` checks that `engineering-judgement` fires on the requests it should and stays quiet on near misses. It drives the real `claude` CLI against `evals/cases/triggers.json` and grades by code: a case passes when the `Skill` tool is called with this skill's name (positives) or never called (negatives). There is no LLM judge and there are no dependencies beyond Node and the `claude` CLI.
 
+These are trigger evals only. Behaviour evals (does a run meet the properties and produce correct pages) are a known gap; for now the unit tests cover the scripts, and `check_run.py` checks a finished run's artifacts.
+
 Each run gets a throwaway `CLAUDE_CONFIG_DIR` (credentials copied, no user skills) and a throwaway workspace with only this skill installed, so other installed skills cannot leak in. Both are deleted afterwards, including on failure or Ctrl-C.
 
 ## Run it
