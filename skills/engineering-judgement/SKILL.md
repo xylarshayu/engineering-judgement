@@ -1,6 +1,6 @@
 ---
 name: engineering-judgement
-description: Evaluate, compare or audit the engineering of one or more software products or codebases from their code, CI and real test runs, and produce three evidence-backed pages (Methodology, Engineering Facts, Engineering Health) with sourced facts and independently checked 1 to 10 scores. Use when the user wants to know how healthy or mature a codebase's engineering is, wants several products or repos compared on engineering quality, or asks for an engineering audit, maturity assessment or due-diligence read of a codebase. Not for reviewing one PR or diff, finding bugs in a file, or a guided tour of how a codebase works.
+description: Evaluate, compare or audit the engineering of one or more software products or codebases from their code, CI and real test runs, and produce three evidence-backed pages (Methodology, Engineering Facts, Engineering Health) with sourced facts and independently checked 1 to 10 scores. Use when the user asks for an engineering audit, maturity assessment or due-diligence read of a codebase's engineering quality (for example before an acquisition), wants to know how healthy or mature a codebase's engineering is, wants several products or repos compared on engineering quality, or wants only the sourced engineering facts without scores. Not for reviewing one PR or diff, finding bugs in a file, or a guided tour of how a codebase works.
 license: MIT
 metadata:
   source: https://github.com/xylarshayu/engineering-judgement
