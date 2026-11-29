@@ -78,7 +78,7 @@ Per-repo rates combine into one product value weighted by the repo's denominator
 
 - A count of things (Dockerfiles, workflows) is 0 when the thing is absent. A rate or quality row about a thing that does not exist is `[n/a: no <thing>]`.
 - A repo whose `notes` in `metrics.json` include `loc: no counted code` adds nothing to a size or rate row; a product with no counted code in any repo is `[n/a: no counted code]` on those rows.
-- Every rate cell shows its count and denominator, for example `2.1 (212 / 99,280)`.
+- Every rate cell shows its count and denominator, for example `2.14 (212 / 99,280)`.
 - For a product with no TS or JS code, the four `signals_per_1000` rows and every type-safety row are `[n/a: no TS/JS code]`. The other rows apply to any language; a null metric keeps the reason `metrics.json` gives.
 
 | Chapter | Row | Dir | Tag | Rule |
