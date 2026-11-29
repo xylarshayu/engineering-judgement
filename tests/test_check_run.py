@@ -121,6 +121,18 @@ class CheckRunTest(unittest.TestCase):
         out = self.failures()
         self.assertTrue(any(f.startswith("check 2:") and "score.json" in f for f in out), out)
 
+    def test_missing_aggregation(self):
+        os.remove(self.path("aggregation.md"))
+        self.assertFails(2)
+
+    def test_aggregation_without_stamp(self):
+        write(self.path("aggregation.md"), "# Aggregation\n")
+        self.assertFails(2)
+
+    def test_unparseable_stamp(self):
+        write(self.path("aggregation.md"), "fixed-before-scores: yesterday\n")
+        self.assertFails(2)
+
     def test_scoring_without_generated_at(self):
         write(self.path("scoring", "matrices.json"), "{}")
         out = self.failures()
@@ -133,6 +145,10 @@ class CheckRunTest(unittest.TestCase):
     def test_untagged_facts_row(self):
         self.edit("pages/facts/plan.md", " [script]", "")
         self.assertFails(4)
+
+    def test_facts_without_direction_rows(self):
+        write(self.path("pages", "facts", "plan.md"), "# Facts\n\n## Rows\n\nNo table.\n")
+        self.assertIn("check 4: facts plan has no direction-marked rows", self.failures())
 
     def test_not_checked(self):
         self.edit("pages/methodology/plan.md", "We read", "Not Checked: we read")
@@ -151,18 +167,12 @@ class CheckRunTest(unittest.TestCase):
         self.assertFails(6)
 
     def test_unscrubbed_source_path_is_caught(self):
-        d = tempfile.mkdtemp(dir=os.path.expanduser("~"))
-        try:
-            if not any(m in d for m in check_run.PATH_MARKERS):
-                self.skipTest("home is not under /home/ or /Users/")
-            plan = os.path.join(d, "plan.md")
-            write(plan, PLANS["health"])
-            render(plan, "--fresh")
-            if d not in read(os.path.join(d, "index.html")):
-                self.skipTest("renderer did not embed the path (home is inside a git repo)")
-            shutil.copy(os.path.join(d, "index.html"), self.path("pages", "health", "index.html"))
-        finally:
-            shutil.rmtree(d, ignore_errors=True)
+        d = os.path.join(self.base, "home", "x")
+        plan = os.path.join(d, "plan.md")
+        write(plan, PLANS["health"])
+        render(plan, "--fresh")
+        self.assertIn(d, read(os.path.join(d, "index.html")))
+        shutil.copy(os.path.join(d, "index.html"), self.path("pages", "health", "index.html"))
         self.assertFails(6)
 
     def test_rerender_without_fresh(self):
@@ -183,6 +193,10 @@ class CheckRunTest(unittest.TestCase):
 
     def test_scorecard_line_missing_from_plan(self):
         self.edit("scoring/scorecard.md", "| Project-A | 4 |", "| Project-A | 5 |")
+        self.assertFails(9)
+
+    def test_scorecard_without_table(self):
+        write(self.path("scoring", "scorecard.md"), "no table here\n")
         self.assertFails(9)
 
     def test_term_in_bundle(self):

@@ -14,7 +14,7 @@ from metrics import read_manifest
 PAGES = ("methodology", "facts", "health")
 TAGS = ("[read]", "[ran]", "[script]", "[inferred]", "[n/a: ")
 PATH_MARKERS = ("/home/", "/Users/", "C:\\Users", "C:\\\\Users")
-FRESH_MARKERS = (re.compile(r'<[a-z][^>]*\sdata-pf-changed="'), re.compile(r'<script[^>]*\sid="pf-changes"'))
+FRESH_MARKERS = (re.compile(r'<[a-z][^>]*\sdata-pf-changed='), re.compile(r'<script[^>]*\sid=["\']?pf-changes\b'))
 DIRECTION = re.compile(r'^<span title="[^"]*">[↑↓◦]</span>')
 
 
@@ -82,14 +82,11 @@ def check_facts_tags(run):
     path = page_file(run, "facts", "plan.md")
     if not os.path.isfile(path):
         return []
-    out = []
-    for line in read(path).splitlines():
-        if not line.startswith("|"):
-            continue
-        cell = line.split("|")[1].strip()
-        if DIRECTION.match(cell) and not any(t in cell for t in TAGS):
-            out.append(f"check 4: facts row has no evidence tag: {cell}")
-    return out
+    cells = [line.split("|")[1].strip() for line in read(path).splitlines() if line.startswith("|")]
+    rows = [c for c in cells if DIRECTION.match(c)]
+    if not rows:
+        return ["check 4: facts plan has no direction-marked rows"]
+    return [f"check 4: facts row has no evidence tag: {c}" for c in rows if not any(t in c for t in TAGS)]
 
 
 def existing(run, names):
@@ -133,8 +130,10 @@ def check_scorecard(run):
     if not (os.path.isfile(card) and os.path.isfile(plan)):
         return ["check 9: scoring/scorecard.md or the health plan.md is missing"]
     plan_lines = {line.strip() for line in read(plan).splitlines()}
-    return [f"check 9: scorecard line not in health plan: {line.strip()}"
-            for line in read(card).splitlines() if line.startswith("|") and line.strip() not in plan_lines]
+    table = [line.strip() for line in read(card).splitlines() if line.startswith("|")]
+    if not table:
+        return ["check 9: scorecard.md has no table"]
+    return [f"check 9: scorecard line not in health plan: {line}" for line in table if line not in plan_lines]
 
 
 def check_bundle(run, terms):
