@@ -1,0 +1,24 @@
+{
+  "triggers": [
+    {"id": "ej-pos-compare-three-repos", "query": "Compare the engineering of these three repos: ./alpha, ./beta and ./gamma.", "expect_skill": "engineering-judgement", "split": "train"},
+    {"id": "ej-pos-audit-maturity", "query": "Audit this codebase's engineering maturity.", "expect_skill": "engineering-judgement", "split": "train"},
+    {"id": "ej-pos-health-across-products", "query": "How healthy is our engineering across products? We have four codebases checked out side by side.", "expect_skill": "engineering-judgement", "split": "validation"},
+    {"id": "ej-pos-solo-score-service", "query": "Score this one service against good engineering bars.", "expect_skill": "engineering-judgement", "split": "train"},
+    {"id": "ej-pos-facts-only", "query": "I only want the sourced engineering facts for this repo: CI setup, test runs, dependency hygiene. No scores yet.", "expect_skill": "engineering-judgement", "split": "validation"},
+    {"id": "ej-pos-due-diligence", "query": "We are considering acquiring a company. Do a due-diligence read of the engineering quality of their codebase.", "expect_skill": "engineering-judgement", "split": "train"},
+    {"id": "ej-pos-rank-teams", "query": "Rank our five teams' repositories by engineering quality, with evidence for each ranking.", "expect_skill": "engineering-judgement", "split": "train"},
+    {"id": "ej-pos-casual", "query": "is the engineering in this repo any good? give me a proper scored assessment", "expect_skill": "engineering-judgement", "split": "validation"},
+    {"id": "ej-pos-formal", "query": "Please conduct an independent engineering maturity assessment of the attached monorepo, covering CI, testing, release practice and code health, with checked scores.", "expect_skill": "engineering-judgement", "split": "validation"},
+    {"id": "ej-pos-benchmark-products", "query": "Benchmark the engineering practices of our two products against each other and tell me which is stronger.", "expect_skill": "engineering-judgement", "split": "train"},
+    {"id": "ej-neg-review-pr", "query": "Review this PR and tell me if it is safe to merge.", "expect_skill": null, "split": "train"},
+    {"id": "ej-neg-present-tour", "query": "Present this codebase as a tour so a new hire can see how it works.", "expect_skill": null, "split": "validation"},
+    {"id": "ej-neg-find-bugs", "query": "Find bugs in this file.", "expect_skill": null, "split": "train"},
+    {"id": "ej-neg-write-tests", "query": "Write unit tests for this module.", "expect_skill": null, "split": "train"},
+    {"id": "ej-neg-compare-libraries", "query": "Compare these two npm libraries for my project and recommend one.", "expect_skill": null, "split": "validation"},
+    {"id": "ej-neg-count-lines", "query": "How many lines of code is this repo?", "expect_skill": null, "split": "validation"},
+    {"id": "ej-neg-explain-function", "query": "Explain what this function does and why it is written this way.", "expect_skill": null, "split": "train"},
+    {"id": "ej-neg-fix-failing-test", "query": "The CI build is red because one test fails. Help me fix it.", "expect_skill": null, "split": "train"},
+    {"id": "ej-neg-refactor", "query": "Refactor this class to use dependency injection.", "expect_skill": null, "split": "validation"},
+    {"id": "ej-neg-summarize-diff", "query": "Summarize what changed on this branch compared to main.", "expect_skill": null, "split": "validation"}
+  ]
+}

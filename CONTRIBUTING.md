@@ -50,3 +50,5 @@ A mapping runs the stages in `references/stages.md` and keeps every rule in `ref
 - `python3 -m unittest discover -s tests` passes.
 - `grep -rnP '\x{2014}' skills/ README.md CONTRIBUTING.md` prints nothing (no em-dashes).
 - Nothing in the change names a real organization, product, customer or person.
+
+Run the suite with `node evals/run.mjs --model haiku`; see `evals/README.md`.
