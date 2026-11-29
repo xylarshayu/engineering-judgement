@@ -6,6 +6,7 @@ Placeholders: `<ROOT>` holds the code as `<ROOT>/<product>/<repo>`; `<RUN>` is t
 
 ## Before you start
 
+- **Lessons.** Read `lessons.md` first: the failures from the original run and what prevents each.
 - **Untrusted code.** Installing dependencies and running test, lint or typecheck commands runs the target repos' own code (install scripts, test setup, build plugins). Use a container or VM for any repo the user does not trust. Ask the user before installing dependencies, and pass their answer to the facts collector.
 - **Languages.** TypeScript and JavaScript are measured on every facts row. Any other stack is measured on the language-independent rows: size, tests run, failures, coverage, CI gating, security, containers. Its type-safety and code-habit rows become `[n/a: no counter for <language>]`, and `score.py` then drops those rows for every product. You may write your own counter for another language if it follows the rules in `CONTRIBUTING.md`: a stated method, `[script]` tags, one rule for every product, and the script saved in `<RUN>/scripts/` so the count can be reproduced. Contributions of such counters are welcome.
 - **Prompts.** Each stage's prompt is in `references/prompts/`. Fill its placeholders, paste in `prompts/shared-rules.md` where it says `<SHARED RULES>`, and save the filled prompt as `<RUN>/prompts/<stage>--<product or pass>.md` before sending it.
