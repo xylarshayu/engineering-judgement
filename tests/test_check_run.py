@@ -1,0 +1,207 @@
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SCRIPT = os.path.join(ROOT, "skills", "engineering-judgement", "scripts", "check_run.py")
+sys.path.insert(0, os.path.dirname(SCRIPT))
+
+import check_run  # noqa: E402
+
+RENDERER = os.environ.get("PRESENT_RENDERER") or os.path.expanduser("~/.claude/skills/present/renderer/render.mjs")
+TERM = "zebracorp"
+STAMP = "2026-11-29T10:00:00Z"
+LATER = "2026-11-29T11:00:00+00:00"
+SCORECARD = "| product | score |\n|---|---|\n| Project-A | 4 |\n"
+PLANS = {
+    "methodology": "# Methodology\n\n## How\n\nWe read and ran things.\n",
+    "facts": "# Facts\n\n## Rows\n\n| label | value |\n|---|---|\n"
+             '| <span title="higher is better">↑</span> Test lines per app line [script] | 1.2 |\n'
+             '| <span title="lower is better">↓</span> Files over 500 lines [n/a: no tool] | n/a |\n',
+    "health": "# Health\n\n## Scorecard\n\n" + SCORECARD,
+}
+
+
+def render(plan, *flags):
+    subprocess.run(["node", RENDERER, plan, "--lean", "--out", os.path.join(os.path.dirname(plan), "index.html"),
+                    *flags], check=True, capture_output=True)
+
+
+def scrub_source(html_path, plan_name):
+    with open(html_path, encoding="utf-8") as f:
+        html = f.read()
+    with open(html_path, "w", encoding="utf-8") as f:
+        f.write(re.sub(r'"source":"[^"]*"', f'"source":"{plan_name}"', html))
+
+
+def write(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+
+
+def read(path):
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+class CheckRunTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        if shutil.which("node") is None:
+            raise unittest.SkipTest("node is not installed")
+        if not os.path.isfile(RENDERER):
+            raise unittest.SkipTest(f"present renderer not found at {RENDERER}; set PRESENT_RENDERER")
+        cls.base = tempfile.mkdtemp()
+        run = cls.template = os.path.join(cls.base, "template")
+        write(os.path.join(run, "MANIFEST.tsv"), "product\trepo\nZebraCorp\tzebra-api\n")
+        write(os.path.join(run, "aggregation.md"), f"# Aggregation\n\nfixed-before-scores: {STAMP}\n")
+        for name in ("score", "scorecard"):
+            write(os.path.join(run, "scoring", f"{name}.json"), json.dumps({"generated_at": LATER}))
+        write(os.path.join(run, "scoring", "scorecard.md"), SCORECARD)
+        write(os.path.join(run, "judging", "bundle", "Project-A.md"), "Project-A has tests.\n")
+        write(os.path.join(run, "private", "alias-map.json"), "{}")
+        for page, text in PLANS.items():
+            plan = os.path.join(run, "pages", page, "plan.md")
+            write(plan, text)
+            render(plan, "--fresh")
+            scrub_source(os.path.join(run, "pages", page, "index.html"), "plan.md")
+            write(os.path.join(run, "checks", f"{page}--check-1.md"), "# Check\n\n## Dispositions\n\n- fixed\n")
+        cls.terms = os.path.join(cls.base, "terms.txt")
+        write(cls.terms, f"# comment\n\n{TERM}\n")
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.base, ignore_errors=True)
+
+    def setUp(self):
+        self.run_dir = os.path.join(self.base, self.id().split(".")[-1])
+        shutil.copytree(self.template, self.run_dir)
+
+    def path(self, *parts):
+        return os.path.join(self.run_dir, *parts)
+
+    def failures(self):
+        return check_run.check(self.run_dir, self.terms)
+
+    def assertFails(self, n):
+        out = self.failures()
+        self.assertTrue(any(f.startswith(f"check {n}:") for f in out), out)
+        self.assertEqual({f.split(":")[0] for f in out}, {f"check {n}"}, out)
+
+    def edit(self, rel, old, new):
+        p = self.path(*rel.split("/"))
+        text = read(p)
+        self.assertIn(old, text)
+        write(p, text.replace(old, new, 1))
+
+    def test_passing_run(self):
+        self.assertEqual(self.failures(), [])
+
+    def test_cli_exit_codes(self):
+        run = lambda: subprocess.run([sys.executable, SCRIPT, self.run_dir, "--terms", self.terms],
+                                     capture_output=True, text=True)
+        self.assertEqual(run().returncode, 0)
+        os.remove(self.path("MANIFEST.tsv"))
+        r = run()
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("check 1:", r.stdout)
+
+    def test_manifest_without_rows(self):
+        write(self.path("MANIFEST.tsv"), "product\trepo\n")
+        self.assertIn("check 1: MANIFEST.tsv has no product rows", self.failures())
+
+    def test_scores_before_rules(self):
+        write(self.path("aggregation.md"), "fixed-before-scores: 2026-11-29T12:00:00Z\n")
+        out = self.failures()
+        self.assertTrue(any(f.startswith("check 2:") and "score.json" in f for f in out), out)
+
+    def test_scoring_without_generated_at(self):
+        write(self.path("scoring", "matrices.json"), "{}")
+        out = self.failures()
+        self.assertTrue(any(f.startswith("check 2:") and "matrices.json" in f for f in out), out)
+
+    def test_missing_page(self):
+        os.remove(self.path("pages", "health", "index.html"))
+        self.assertFails(3)
+
+    def test_untagged_facts_row(self):
+        self.edit("pages/facts/plan.md", " [script]", "")
+        self.assertFails(4)
+
+    def test_not_checked(self):
+        self.edit("pages/methodology/plan.md", "We read", "Not Checked: we read")
+        self.assertFails(5)
+
+    def test_local_path_in_html(self):
+        self.edit("pages/health/index.html", "<body", "<!-- /home/someone/x --><body")
+        self.assertFails(6)
+
+    def test_json_escaped_windows_path(self):
+        self.edit("pages/health/index.html", "<body", "<!-- C:\\\\Users\\\\x --><body")
+        self.assertFails(6)
+
+    def test_term_in_plan(self):
+        self.edit("pages/health/plan.md", "# Health", "# Health ZebraCorp")
+        self.assertFails(6)
+
+    def test_unscrubbed_source_path_is_caught(self):
+        d = tempfile.mkdtemp(dir=os.path.expanduser("~"))
+        try:
+            if not any(m in d for m in check_run.PATH_MARKERS):
+                self.skipTest("home is not under /home/ or /Users/")
+            plan = os.path.join(d, "plan.md")
+            write(plan, PLANS["health"])
+            render(plan, "--fresh")
+            if d not in read(os.path.join(d, "index.html")):
+                self.skipTest("renderer did not embed the path (home is inside a git repo)")
+            shutil.copy(os.path.join(d, "index.html"), self.path("pages", "health", "index.html"))
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+        self.assertFails(6)
+
+    def test_rerender_without_fresh(self):
+        d = self.path("pages", "health")
+        plan = os.path.join(d, "plan.md")
+        write(plan, PLANS["health"] + "\nAn edit.\n")
+        render(plan)
+        scrub_source(os.path.join(d, "index.html"), "plan.md")
+        self.assertFails(7)
+
+    def test_missing_dispositions(self):
+        write(self.path("checks", "facts--check-1.md"), "# Check\n\nno section\n")
+        self.assertFails(8)
+
+    def test_page_without_check(self):
+        os.remove(self.path("checks", "health--check-1.md"))
+        self.assertFails(8)
+
+    def test_scorecard_line_missing_from_plan(self):
+        self.edit("scoring/scorecard.md", "| Project-A | 4 |", "| Project-A | 5 |")
+        self.assertFails(9)
+
+    def test_term_in_bundle(self):
+        write(self.path("judging", "bundle", "Project-A.md"), "ZEBRACORP shows\n")
+        self.assertFails(10)
+
+    def test_product_in_bundle_file_name(self):
+        write(self.path("judging", "bundle", "zebra-corp.md"), "text\n")
+        out = check_run.check(self.run_dir)
+        self.assertTrue(any(f.startswith("check 10:") for f in out), out)
+
+    def test_empty_bundle(self):
+        os.remove(self.path("judging", "bundle", "Project-A.md"))
+        self.assertFails(10)
+
+    def test_alias_map_under_judging(self):
+        write(self.path("judging", "alias-map.json"), "{}")
+        self.assertFails(10)
+
+
+if __name__ == "__main__":
+    unittest.main()

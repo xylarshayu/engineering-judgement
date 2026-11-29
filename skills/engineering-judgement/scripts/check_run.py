@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+"""Validate a finished run folder against the skill's trust properties."""
+import argparse
+import glob
+import json
+import os
+import re
+import sys
+from datetime import datetime, timezone
+
+from anonymize import leaks
+from metrics import read_manifest
+
+PAGES = ("methodology", "facts", "health")
+TAGS = ("[read]", "[ran]", "[script]", "[inferred]", "[n/a: ")
+PATH_MARKERS = ("/home/", "/Users/", "C:\\Users", "C:\\\\Users")
+FRESH_MARKERS = (re.compile(r'<[a-z][^>]*\sdata-pf-changed="'), re.compile(r'<script[^>]*\sid="pf-changes"'))
+DIRECTION = re.compile(r'^<span title="[^"]*">[↑↓◦]</span>')
+
+
+def read(path):
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+def parse_time(s):
+    dt = datetime.fromisoformat(s.strip().replace("Z", "+00:00"))
+    return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+
+
+def read_terms(path):
+    return [t for t in (line.strip() for line in read(path).splitlines()) if t and not t.startswith("#")]
+
+
+def page_file(run, page, name):
+    return os.path.join(run, "pages", page, name)
+
+
+def check_manifest(run):
+    path = os.path.join(run, "MANIFEST.tsv")
+    if not os.path.isfile(path):
+        return ["check 1: MANIFEST.tsv is missing"]
+    if not read_manifest(path):
+        return ["check 1: MANIFEST.tsv has no product rows"]
+    return []
+
+
+def check_order(run):
+    path = os.path.join(run, "aggregation.md")
+    if not os.path.isfile(path):
+        return ["check 2: aggregation.md is missing"]
+    m = re.search(r"fixed-before-scores:\s*(\S+)", read(path))
+    if not m:
+        return ["check 2: aggregation.md has no fixed-before-scores stamp"]
+    try:
+        stamp = parse_time(m.group(1))
+    except ValueError:
+        return [f"check 2: unparseable stamp {m.group(1)!r}"]
+    files = sorted(glob.glob(os.path.join(run, "scoring", "*.json")))
+    if not files:
+        return ["check 2: no scoring/*.json to compare against"]
+    out = []
+    for f in files:
+        name = os.path.basename(f)
+        try:
+            stamped = json.loads(read(f)).get("generated_at")
+            generated = parse_time(stamped)
+        except (ValueError, AttributeError, TypeError):
+            out.append(f"check 2: scoring/{name} has no valid generated_at")
+            continue
+        if not stamp < generated:
+            out.append(f"check 2: aggregation stamp {m.group(1)} is not earlier than scoring/{name} generated_at")
+    return out
+
+
+def check_pages_exist(run):
+    return [f"check 3: pages/{p}/{n} is missing" for p in PAGES for n in ("plan.md", "index.html")
+            if not os.path.isfile(page_file(run, p, n))]
+
+
+def check_facts_tags(run):
+    path = page_file(run, "facts", "plan.md")
+    if not os.path.isfile(path):
+        return []
+    out = []
+    for line in read(path).splitlines():
+        if not line.startswith("|"):
+            continue
+        cell = line.split("|")[1].strip()
+        if DIRECTION.match(cell) and not any(t in cell for t in TAGS):
+            out.append(f"check 4: facts row has no evidence tag: {cell}")
+    return out
+
+
+def existing(run, names):
+    return [p for p in (page_file(run, pg, n) for pg in PAGES for n in names) if os.path.isfile(p)]
+
+
+def check_not_checked(run):
+    return [f"check 5: 'not checked' in {os.path.relpath(p, run)}" for p in existing(run, ("plan.md", "index.html"))
+            if "not checked" in read(p).lower()]
+
+
+def check_leaks(run, terms):
+    out = []
+    for p in existing(run, ("index.html",)):
+        text = read(p)
+        out += [f"check 6: local path {m!r} in {os.path.relpath(p, run)}" for m in PATH_MARKERS if m in text]
+    for p in existing(run, ("plan.md", "index.html")):
+        low = read(p).lower()
+        out += [f"check 6: term {t!r} in {os.path.relpath(p, run)}" for t in terms if t.lower() in low]
+    return out
+
+
+def check_fresh(run):
+    return [f"check 7: {os.path.relpath(p, run)} was not rendered fresh ({m.pattern})"
+            for p in existing(run, ("index.html",)) for m in FRESH_MARKERS if m.search(read(p))]
+
+
+def check_reviews(run):
+    out = []
+    for page in PAGES:
+        files = sorted(glob.glob(os.path.join(run, "checks", f"{page}--check-*.md")))
+        if not files:
+            out.append(f"check 8: no checks/{page}--check-*.md")
+        out += [f"check 8: {os.path.relpath(f, run)} has no '## Dispositions' section"
+                for f in files if not re.search(r"^## Dispositions\s*$", read(f), re.M)]
+    return out
+
+
+def check_scorecard(run):
+    card, plan = os.path.join(run, "scoring", "scorecard.md"), page_file(run, "health", "plan.md")
+    if not (os.path.isfile(card) and os.path.isfile(plan)):
+        return ["check 9: scoring/scorecard.md or the health plan.md is missing"]
+    plan_lines = {line.strip() for line in read(plan).splitlines()}
+    return [f"check 9: scorecard line not in health plan: {line.strip()}"
+            for line in read(card).splitlines() if line.startswith("|") and line.strip() not in plan_lines]
+
+
+def check_bundle(run, terms):
+    bundle = os.path.join(run, "judging", "bundle")
+    files = [os.path.join(dp, fn) for dp, _, fns in os.walk(bundle) for fn in fns]
+    if not files:
+        return ["check 10: judging/bundle/ is missing or empty"]
+    out = []
+    if glob.glob(os.path.join(run, "judging", "**", "alias-map.json"), recursive=True):
+        out.append("check 10: alias-map.json is under judging/")
+    manifest = os.path.join(run, "MANIFEST.tsv")
+    products = {p: [p] for p, _ in read_manifest(manifest)} if os.path.isfile(manifest) else {}
+    for f in files:
+        rel = os.path.relpath(f, bundle)
+        try:
+            text = read(f)
+        except UnicodeDecodeError:
+            text = ""
+        both = rel + "\n" + text
+        out += [f"check 10: term {t!r} in bundle {rel}" for t in terms if t.lower() in both.lower()]
+        out += [f"check 10: product {t!r} in bundle {rel}" for t in leaks(both, products)]
+    return out
+
+
+def check(run_dir, terms_file=None):
+    terms = read_terms(terms_file) if terms_file else []
+    return (check_manifest(run_dir) + check_order(run_dir) + check_pages_exist(run_dir)
+            + check_facts_tags(run_dir) + check_not_checked(run_dir) + check_leaks(run_dir, terms)
+            + check_fresh(run_dir) + check_reviews(run_dir) + check_scorecard(run_dir)
+            + check_bundle(run_dir, terms))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("run")
+    ap.add_argument("--terms")
+    args = ap.parse_args()
+    failures = check(args.run, args.terms)
+    for f in failures:
+        print(f)
+    print("run check passed" if not failures else f"{len(failures)} failure(s)")
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
