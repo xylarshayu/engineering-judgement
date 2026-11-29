@@ -1,10 +1,10 @@
 # Aggregation rule
 
-This rule turns the verifier scores and the blind judge scores into the health scorecard. It is fixed before any score exists, so no score can bend it.
+This rule turns the verifier scores and the judge scores (blind in comparative mode) into the health scorecard. It is fixed before any score exists, so no score can bend it.
 
 ## The rule
 
-- Every product gets a whole-number score from 1 to 10 on each dimension, from the verifier and from each blind judge.
+- Every product gets a whole-number score from 1 to 10 on each dimension, from the verifier and from each judge.
 - Engineering cell: the median of the verifier score and every engineering judge score.
 - Design cell: the mean of the verifier score and every design judge score, rounded to the nearest 0.5, with halves going up.
 - Engineering mean: the mean of a product's engineering cells. Design mean: the mean of its design cells.
