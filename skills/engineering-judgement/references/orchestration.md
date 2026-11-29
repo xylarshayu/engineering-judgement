@@ -1,0 +1,38 @@
+# Orchestration
+
+How to run the stages in `stages.md` with whatever your agent tool offers. The skill fixes the properties (`properties.md`) and the artifacts; it does not fix the mechanism. Use your tool's own workflow features.
+
+## What a stage is
+
+A stage is one fresh session that receives one filled prompt (shared rules plus the stage prompt, placeholders replaced) and writes its output to the run folder. It knows only what the prompt and the files it is pointed at give it. Pass inputs as file paths in the run folder, not as pasted conversation history.
+
+## Three ways to map stages
+
+| Your tool offers | Map stages like this |
+|---|---|
+| Parallel subagents | One subagent per stage instance. Run the per-product stages (facts Part 1, both engineering evaluators, the design evaluator, both verifiers) in parallel across products; wait for each stage's outputs before starting a stage that reads them. Run the two engineering judges and the design judge in parallel. |
+| A workflow engine | One workflow step per stage instance, with the dependencies in `stages.md` as edges. Pass prompts in as arguments if the engine cannot read files. Have each step write to the run folder rather than return large results. |
+| Neither (one agent, one session at a time) | Run the stages in order, each in a new session (a new chat, or a new CLI invocation with no resume). Never continue a producer's session to do checking. This is slower but meets every property. |
+
+`workflows/claude-code.js` is one worked mapping for Claude Code. It is an example, not a requirement. Mappings for other tools are welcome as contributions.
+
+## What must stay separate
+
+- **Producer and checker.** Verifiers, judges, the integrity critic and source checkers are fresh sessions, never a continuation of the session that wrote what they check, and never shown its reasoning. They get the written output and the sources.
+- **Judges see only the bundle.** A judge's inputs are `<RUN>/judging/bundle/<pass>/` and the dimension tables. No code, no named reports, no metrics files, no `<RUN>/private/`, no other judge's output.
+- **The two passes.** Design evaluators do not read `<RUN>/reports/engineering/`. Design verifiers do, to surface contradictions.
+- **The requester.** No stage is told who asked or which product, if any, the requester works on. Check each filled prompt before sending it.
+- **The alias map.** `<RUN>/private/alias-map.json` goes only to the synthesis and the integrity critic.
+
+## Choosing models
+
+- Use one model family for producers (facts collector, evaluators, synthesis, page authors) and a different family for checkers (verifiers, judges, integrity critic, source checkers) where your tool offers more than one. A checker with different habits catches more.
+- Where only one model is available, fresh sessions that never see the producer's reasoning are the minimum. The methodology page says so.
+- Use high reasoning effort for every model stage. The scripts need no model.
+- Record the exact model of each stage on the methodology page.
+
+## Order and gates
+
+- `scorecard.py init-rules <RUN>` runs before any score or judge file exists.
+- A stage starts only when the files it reads exist. If a stage fails, rerun that stage alone; do not let a later stage fill the gap.
+- Before sharing, every page has a source check with dispositions, and `check_run.py <RUN> [--terms <file>]` exits 0.
