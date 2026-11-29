@@ -15,7 +15,7 @@ Failures seen in the run this skill was generalized from, how each was caught, t
 - **Failure:** after drift was found, the fear was that fixes would swing against that product and discard accurate, favourable cells.
 - **Caught by:** steering the second checker: judge every cell on its merits for every product, never cut a correct fact (add the matching fact for the other product instead), and tag each finding with the product it moves and in which direction. The tally of directions showed no lean.
 - **Rule:** apply findings on merits in both directions; an accurate, sourced cell that flatters a product stays. Record rejections with reasons.
-- **Enforced by:** property 9 (dispositions in both directions); `prompts/source-checker.md`. Judgment: nothing checks that a fix pass did not over-correct.
+- **Enforced by:** property 9 (dispositions in both directions); `prompts/source-checker.md` (direction per finding and a tally per product). Judgment: no script checks that a fix pass did not over-correct.
 - **Seen once.**
 
 ### 3. One rule per row, even when the rule is harsh
@@ -80,7 +80,7 @@ Failures seen in the run this skill was generalized from, how each was caught, t
 - **Failure:** listing test files through a runner that prefixes its output (for example a list command) gave polluted file names.
 - **Caught by:** a bad count in a script run.
 - **Rule:** parse the runner's JSON output, not its text lines.
-- **Enforced by:** `scripts/metrics.py` method; judgment for any counter you write.
+- **Enforced by:** `prompts/facts-collector.md`; judgment for any counter you write.
 - **Seen once.**
 
 ## Running suites

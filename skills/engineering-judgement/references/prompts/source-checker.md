@@ -22,7 +22,8 @@ author's reasoning. Check every claim against the sources:
 - Anything that cannot be found in any source: list it.
 - People, the requester, local paths, "not checked", em-dashes: none may appear.
 Write <RUN>/checks/<page>--check-<n>.md: numbered findings (page line, claim, what the source says, the
-source, suggested fix), then a list of claims found in no source, then an empty "## Dispositions" section.
+source, suggested fix, and the product it moves with the direction: up or down), then a tally of directions
+per product, then a list of claims found in no source, then an empty "## Dispositions" section.
 Plain English, no em-dashes.
 ```
 
