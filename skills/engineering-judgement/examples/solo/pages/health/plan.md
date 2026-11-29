@@ -126,7 +126,7 @@ Routes, services and data layers in the api; generated types, a client and a mid
 
 <!-- chapter: 7. Tests: what a green run proves (P1) -->
 
-Forty test files, the largest by lines, were read and classed.
+Forty test files, the largest by lines, were read and classed. Each file is classed by what it mostly proves. The facts page's "Literal or missing assertions" row counts single test cases in the same 40 files, and its uncollected-files row counts every test file, so those numbers differ from the classes below.
 
 | Class | ledgerloom |
 |---|---|

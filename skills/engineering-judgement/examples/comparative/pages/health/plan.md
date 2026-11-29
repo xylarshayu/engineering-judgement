@@ -30,7 +30,7 @@ Chapters are marked by priority:
 
 **P0.**
 
-- **notewren and billfern tie at the top** (6.5 each; 6.51 and 6.46 before rounding). trackfinch, at 6.0, is within 0.6 of both, so the top three are close to a three-way tie. classmoor, at 5.1, is 1.3 to 1.4 below notewren and billfern, a real gap, and 0.8 below trackfinch, a tie. Chapters 3 and 4.
+- **notewren and billfern tie at the top** (6.5 each; 6.51 and 6.46 before rounding). trackfinch, at 6.0, is 0.5 below both, so the top three are close to a three-way tie. classmoor, at 5.1, is 1.4 below notewren and billfern, a real gap, and 0.9 below trackfinch, a tie. Chapters 3 and 4.
 - **The two passes separate the products differently.** On engineering all four are within about 1 point (5.5 to 6.5), with trackfinch highest on operations and gating. On design, notewren (6.9) and billfern (6.7) lead trackfinch (5.5) and classmoor (4.8) by more than a point; trackfinch is held down by an over-built ingest core. Chapters 4 and 8.
 - **classmoor has the strongest security and platform and the weakest code hygiene**: isolation in the database and default-deny networking, beside a failing typecheck and 212 lint errors. Chapters 6 and 9.
 - **Every other product has at least one route that changes or exposes data without authentication.** Chapter 9.
@@ -180,7 +180,7 @@ Type-safety figures are from the facts page, chapter 4.
 
 <!-- chapter: 7. Tests: what a green run proves (P1) -->
 
-Forty test files per product, the largest by lines, were read and classed.
+Forty test files per product, the largest by lines, were read and classed. Each file is classed by what it mostly proves. The facts page's "Literal or missing assertions" row counts single test cases in the same 40 files, and its uncollected-files row counts every test file, so those numbers differ from the classes below.
 
 | Class | billfern | classmoor | notewren | trackfinch |
 |---|---|---|---|---|
@@ -189,12 +189,12 @@ Forty test files per product, the largest by lines, were read and classed.
 | padding | 4 | 6 | 2 | 5 |
 | dead | 2 | 4 | 0 | 4 |
 
-- **billfern.** The money paths are tested on computed values. The two Playwright files are never collected, so there is no end-to-end tier. The public PDF route has no meaningful test. pdf-render fails four snapshot tests without fonts the repo does not ship.
+- **billfern.** The money paths are tested on computed values. The three Playwright files under web/e2e/ are never collected, so there is no end-to-end tier. The public PDF route has no meaningful test. pdf-render fails four snapshot tests without fonts the repo does not ship.
 - **classmoor.** The isolation tests run against a real Postgres and assert that one school cannot read another's rows. Portal tests are mostly large snapshots; 3 gradebook tests fail on the branch read.
 - **notewren.** Property tests merge 500 random interleavings from three replicas and assert one result. No test runs the app and server together.
 - **trackfinch.** Lookup and dedup are tested on real behaviour. scan-ingest's suite needs a Kafka broker that only CI provides, so it did not finish here. Two ETA tests pass only under `TZ=UTC`.
 
-Volume is not value: billfern has the most passing tests (2,914), and notewren has the fewest (1,377) but the most real tests in the 40 files read (37).
+Volume is not value: billfern has the most passing tests (2,914) and classmoor the fewest (1,208), while notewren, with 1,377, has the most real tests in the 40 files read (37).
 
 <!-- chapter: 8. CI gating (P1) -->
 

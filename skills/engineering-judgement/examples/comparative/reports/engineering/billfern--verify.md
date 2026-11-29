@@ -19,7 +19,7 @@ Forty test files were read, the 40 largest by lines.
 | real | 31 | api/src/money/money.test.ts: allocation of 100.00 across 3 lines sums exactly to 100.00 |
 | call_only | 3 | web/src/pages/settings.test.tsx: renders and asserts nothing beyond no throw |
 | padding | 4 | api/src/customers/customers.test.ts: repeated cases that differ only by name |
-| dead | 2 | web/e2e/send.spec.ts and web/e2e/pay.spec.ts: Playwright files the configured runner never collects |
+| dead | 2 | web/e2e/send.spec.ts and web/e2e/pay.spec.ts: two of the three Playwright files under web/e2e/, which the configured runner never collects; the third is not among the 40 read |
 
 Critical flows with a real test: idempotent send (api/src/invoices/send.test.ts:40-96), webhook signature rejection (api/src/payments/webhook.test.ts:18), tax rounding per region. Critical flow with no meaningful test: the public PDF route (api/src/routes/public.ts:18) [read].
 
