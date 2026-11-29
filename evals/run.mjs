@@ -13,6 +13,8 @@ const SKILL_SRC = join(HERE, "..", "skills", SKILL);
 const CASES = join(HERE, "cases", "triggers.json");
 
 const opts = { model: "sonnet", runs: 3, maxTurns: 4, cases: null, split: null, keep: false, dryRun: false };
+const temps = [];
+const cleanup = () => { if (!opts.keep) for (const d of temps.splice(0)) rmSync(d, { recursive: true, force: true }); };
 const flags = { "--model": "model", "--runs": "runs", "--max-turns": "maxTurns", "--cases": "cases", "--split": "split" };
 const argv = process.argv.slice(2);
 for (let i = 0; i < argv.length; i++) {
@@ -25,6 +27,7 @@ opts.runs = Number(opts.runs);
 opts.maxTurns = Number(opts.maxTurns);
 
 function die(msg) {
+  cleanup();
   console.error(`error: ${msg}`);
   process.exit(1);
 }
@@ -46,8 +49,6 @@ if (opts.dryRun) {
 
 if (spawnSync("claude", ["--version"]).error) die("the `claude` CLI is not on PATH");
 
-const temps = [];
-const cleanup = () => { if (!opts.keep) for (const d of temps.splice(0)) rmSync(d, { recursive: true, force: true }); };
 for (const sig of ["SIGINT", "SIGTERM"]) process.on(sig, () => { cleanup(); process.exit(130); });
 
 const srcCfg = process.env.CLAUDE_CONFIG_DIR || join(homedir(), ".claude");
