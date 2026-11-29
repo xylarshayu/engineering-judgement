@@ -3,7 +3,7 @@ title: Engineering health of <PRODUCTS>
 objective: How <PRODUCTS> do on design, code, tests, delivery and security, judged from evidence and independently checked, with stated limits.
 ---
 
-`<PRODUCTS>`, each read on `<DATE>` at the branches listed on the methodology page. The evaluation looks at the code and its systems only, never at people. The scorecard tables keep the order `scorecard.py` writes (highest combined score first; by name in solo mode); every other table lists products alphabetically.
+`<PRODUCTS>`, each read on `<DATE>` at the branches listed on the methodology page. The evaluation looks at the code and its systems only, never at people. The scorecard tables keep the order `scorecard.py` writes (the combined table highest score first, or by name in solo mode; the per-dimension tables by name); every other table lists products alphabetically.
 
 It ran in two passes over the same code. The **design pass** asks how well each product solves its hardest problems, whether its complexity is earned, how disciplined its contracts and types are, and how much debt it carries. The **engineering-system pass** asks what its tests prove, whether CI gates merges, how robust, secure and operable it is, and how easy it is to join.
 

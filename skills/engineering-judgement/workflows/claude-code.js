@@ -143,22 +143,51 @@ function blindJudge(pass, n, dir) {
   return run(prompt, { label: `${pass} judge ${n}`, phase: 'Judge', model: M.checker })
 }
 
-async function judgeBlind() {
-  const dir = { type: 'string' }
-  const d = await run([
+async function anonymize(fix) {
+  const terms = `${RUN}/private/extra-terms.tsv`
+  return run([
     `Do stage 9 (anonymize) of ${SKILL}/references/stages.md for the run folder ${RUN}.`,
+    fix
+      ? `0. A fresh checker found product-identifying fragments listed in ${fix}. Add each to ${terms}.`
+      : `0. Write ${terms} (product<TAB>term per line): for each product, its org or owner names, package scopes,` +
+        '\n   domains, display names and default branch names, taken from the reports and the manifest.',
     '1. Pick a random seed, for example `python3 -c "import secrets; print(secrets.token_hex(8))"`.',
-    `2. Run python3 ${SKILL}/scripts/anonymize.py --manifest ${RUN}/MANIFEST.tsv --in ${RUN}/reports`,
-    `   --out ${RUN}/judging/bundle --map ${RUN}/private/alias-map.json --seed <seed> --mask ${A.root}`,
-    `   adding --extra-terms ${RUN}/private/extra-terms.tsv once that file exists.`,
+    `2. Delete ${RUN}/judging/bundle/ if it exists, then run python3 ${SKILL}/scripts/anonymize.py --manifest`,
+    `   ${RUN}/MANIFEST.tsv --in ${RUN}/reports --out ${RUN}/judging/bundle --map ${RUN}/private/alias-map.json`,
+    `   --seed <seed> --mask ${A.root} --extra-terms ${terms}`,
     '3. If it exits 1, add each leaking fragment it lists to that extra-terms file (product<TAB>term, or a bare',
     `   term to check only), delete ${RUN}/judging/bundle/ and run it again, until it exits 0. Never edit the bundle.`,
-    '4. Make three new folders outside the run folder with `mktemp -d`. Copy',
-    `   ${RUN}/judging/bundle/engineering to <first>/bundle and <second>/bundle, and`,
-    `   ${RUN}/judging/bundle/design to <third>/bundle.`,
-    'Return the three folders.',
+  ].join('\n'), { label: fix ? 'anonymize again' : 'anonymize', phase: 'Judge' })
+}
+
+async function judgeBlind() {
+  await anonymize()
+  for (let n = 1; ; n++) {
+    const out = `${RUN}/checks/bundle--check-${n}.md`
+    const c = await run([
+      `You check a blind-judging bundle as a fresh session. Read only ${RUN}/judging/bundle/ and nothing else in`,
+      `${RUN}. Products appear as letters. List every fragment that could tell a reader which real product a`,
+      'letter is: an org, owner, package scope, domain, brand or repo name, a distinctive URL or branch name.',
+      `Write ${out}: the files you read, then each fragment with its file and line, or "none found".`,
+      'Return leaked true if you listed any fragment.',
+    ].join('\n'), {
+      label: `bundle check ${n}`, phase: 'Judge', model: M.checker, extra: { leaked: { type: 'boolean' } },
+    })
+    if (!c.leaked) break
+    if (n === 2) {
+      log(`the bundle still names products after two checks: see ${out}`)
+      throw new Error(`the bundle still names products: see ${out}`)
+    }
+    await anonymize(out)
+  }
+  const dir = { type: 'string' }
+  const d = await run([
+    'Make three new folders outside the run folder with `mktemp -d`. Copy',
+    `${RUN}/judging/bundle/engineering to <first>/bundle and <second>/bundle, and`,
+    `${RUN}/judging/bundle/design to <third>/bundle. Return the three folders.`,
   ].join('\n'), {
-    label: 'anonymize', phase: 'Judge', extra: { engineering_1: dir, engineering_2: dir, design_1: dir },
+    label: 'judge folders', phase: 'Judge', effort: 'low',
+    extra: { engineering_1: dir, engineering_2: dir, design_1: dir },
   })
   need(await parallel([
     () => blindJudge('engineering', 1, d.engineering_1),

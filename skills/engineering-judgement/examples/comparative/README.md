@@ -8,6 +8,6 @@ Open the pages in a browser:
 - `pages/facts/index.html`: counted, run and read facts, and the score computed from them.
 - `pages/health/index.html`: the judged evaluation.
 
-The folder has the layout of a real run, and `scripts/check_run.py` passes on it. `scoring/score.*` and `scoring/scorecard.*` were produced by the skill's scripts from the hand-written `scoring/rows.json` and `scoring/matrices.json`. `judging/bundle/` and `private/alias-map.json` come from `scripts/anonymize.py`.
+The folder has the layout of a real run, and `scripts/check_run.py` passes on it. `scoring/score.*` and `scoring/scorecard.*` were produced by the skill's scripts from the hand-written `scoring/rows.json` and `scoring/matrices.json`. `judging/bundle/` and `private/alias-map.json` come from `scripts/anonymize.py`, run with the seeded `private/extra-terms.tsv`. The first fresh bundle check (`checks/bundle--check-1.md`) found a third-party carrier name, which was added to that file before the bundle was rebuilt; the second check found nothing.
 
 Left out, to keep the folder small: the cloned code, `prompts/`, `metrics/` and `runs/`. The counted and run figures are carried in `facts/` and `scoring/rows.json` instead.

@@ -63,7 +63,7 @@ Every run meets these eleven properties, and each leaves an artifact that shows 
 - **Scores are model judgements**, good to about plus or minus 1. Gaps under about 1 point are ties.
 - **A snapshot** of the checked-out branches at the recorded commits. It does not see production telemetry, incidents, delivery speed or business value.
 - **It runs the targets' code.** Installing dependencies and running tests executes the repos' own install and test scripts. Use a container or VM for code you do not trust; the agent asks before installing anything.
-- **Cost.** A run starts about 6N + 18 agent sessions for N products in comparative mode (6N + 16 in solo mode), plus two for each extra source check after a substantial rewrite.
+- **Cost.** A run starts about 6N + 20 agent sessions for N products in comparative mode (6N + 16 in solo mode), plus two for each extra source check after a substantial rewrite.
 
 ## How it runs
 

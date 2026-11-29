@@ -28,6 +28,7 @@ async function agent(prompt, opts) {
     out[key] = spec.type === "string" ? `/judge-tmp/${++tmp}` : spec.type === "boolean" ? false : 0;
   }
   if (opts.label === "render and check") out.output = "run check passed";
+  if (opts.label.startsWith("bundle check ")) out.leaked = Number(opts.label.slice(13)) <= Number(process.env.BUNDLE_LEAKS || 0);
   return out;
 }
 const settle = async (f) => { try { return await f(); } catch { return null; } };
@@ -41,8 +42,14 @@ const pipeline = (items, ...stages) => Promise.all(items.map((item) => settle(as
 const body = readFileSync(join(SKILL, "workflows", "claude-code.js"), "utf8")
   .replace("export const meta", "const meta");
 const AsyncFunction = (async () => {}).constructor;
-const result = await new AsyncFunction("args", "agent", "parallel", "pipeline", "phase", "log", body)(
-  args, agent, parallel, pipeline, () => {}, () => {});
+const logs = [];
+let result, error;
+try {
+  result = await new AsyncFunction("args", "agent", "parallel", "pipeline", "phase", "log", body)(
+    args, agent, parallel, pipeline, () => {}, (m) => logs.push(m));
+} catch (e) {
+  error = e.message;
+}
 
-console.log(JSON.stringify({ args: { run: args.run, root: args.root, skill: args.skill }, result,
+console.log(JSON.stringify({ args: { run: args.run, root: args.root, skill: args.skill }, result, error, logs,
   calls: calls.map((c) => ({ label: c.label, prompt: c.prompt })) }));

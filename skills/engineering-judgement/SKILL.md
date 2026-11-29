@@ -62,7 +62,7 @@ Python 3 standard library only, read-only on targets. Run from anywhere:
 | Fix the rules | `python3 <SKILL>/scripts/scorecard.py init-rules <RUN>` |
 | Counts | `python3 <SKILL>/scripts/metrics.py <ROOT> --manifest <RUN>/MANIFEST.tsv --out <RUN>/metrics [--gh-repo-prefix <owner>]` |
 | Type safety | `python3 <SKILL>/scripts/typesafety.py --manifest <RUN>/MANIFEST.tsv --root <ROOT> --out <RUN>/metrics/typesafety.json` |
-| Anonymize | `python3 <SKILL>/scripts/anonymize.py --manifest <RUN>/MANIFEST.tsv --in <RUN>/reports --out <RUN>/judging/bundle --map <RUN>/private/alias-map.json --seed <random string> --mask <ROOT> [--extra-terms <file>]` |
+| Anonymize | `python3 <SKILL>/scripts/anonymize.py --manifest <RUN>/MANIFEST.tsv --in <RUN>/reports --out <RUN>/judging/bundle --map <RUN>/private/alias-map.json --seed <random string> --mask <ROOT> --extra-terms <RUN>/private/extra-terms.tsv` |
 | Facts score | `python3 <SKILL>/scripts/score.py <RUN>/scoring/rows.json --out <RUN>/scoring/score.json --md <RUN>/scoring/score.md --bold <RUN>/pages/facts/plan.md` |
 | Scorecard | `python3 <SKILL>/scripts/scorecard.py <RUN>/scoring/matrices.json --out <RUN>/scoring/scorecard.json --md <RUN>/scoring/scorecard.md` |
 | Validate | `python3 <SKILL>/scripts/check_run.py <RUN> [--terms <file>]` |
