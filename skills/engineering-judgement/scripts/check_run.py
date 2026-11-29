@@ -13,7 +13,7 @@ from metrics import read_manifest
 
 PAGES = ("methodology", "facts", "health")
 TAGS = ("[read]", "[ran]", "[script]", "[inferred]", "[n/a: ")
-PATH_MARKERS = ("/home/", "/Users/", "C:\\Users", "C:\\\\Users")
+PATH_MARKERS = ("/home/", "/Users/", "/root/", "/tmp/", "/var/folders/", "/mnt/", "C:\\Users", "C:\\\\Users")
 FRESH_MARKERS = (re.compile(r'<[a-z][^>]*\sdata-pf-changed='), re.compile(r'<script[^>]*\sid=["\']?pf-changes\b'))
 DIRECTION = re.compile(r'^<span title="[^"]*">[↑↓◦]</span>')
 STAMP = re.compile(r"^fixed-before-scores: (\S+)$", re.M)
@@ -173,12 +173,25 @@ def check_bundle(run, terms):
     return out
 
 
+def check_clean_targets(run):
+    out = []
+    for f in sorted(glob.glob(os.path.join(run, "runs", "*.json"))):
+        try:
+            status = json.loads(read(f)).get("git_status_after") or ""
+        except (ValueError, AttributeError):
+            out.append(f"check 11: runs/{os.path.basename(f)} is not a JSON object")
+            continue
+        if str(status).strip():
+            out.append(f"check 11: runs/{os.path.basename(f)} git_status_after is not clean")
+    return out
+
+
 def check(run_dir, terms_file=None):
     terms = read_terms(terms_file) if terms_file else []
     return (check_manifest(run_dir) + check_order(run_dir) + check_pages_exist(run_dir)
             + check_facts_tags(run_dir) + check_not_checked(run_dir) + check_leaks(run_dir, terms)
             + check_fresh(run_dir) + check_reviews(run_dir) + check_scorecard(run_dir)
-            + check_bundle(run_dir, terms))
+            + check_bundle(run_dir, terms) + check_clean_targets(run_dir))
 
 
 def main():
