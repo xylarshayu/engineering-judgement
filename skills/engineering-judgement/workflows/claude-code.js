@@ -5,7 +5,7 @@ export const meta = {
     { title: 'Prepare', detail: 'manifest, fixed rules, metrics and caveats' },
     { title: 'Per product', detail: 'facts, evaluators and verifiers for each product' },
     { title: 'Judge', detail: 'facts page, anonymizing in comparative mode, judges' },
-    { title: 'Synthesize', detail: 'health page with its integrity critic, and the methodology page' },
+    { title: 'Synthesize', detail: 'health page with its integrity critic, then the methodology page' },
     { title: 'Check pages', detail: 'a source checker on every page, then dispositions' },
     { title: 'Render', detail: 'fresh render and check_run' },
   ],
@@ -59,6 +59,8 @@ function forProduct(p) {
   return { ...BASE, PRODUCT: p.name, REPOS: p.repos.join(', ') }
 }
 
+const failures = []
+
 async function run(prompt, { label, phase, model, effort = 'high', extra = {} }) {
   const schema = {
     type: 'object',
@@ -69,6 +71,7 @@ async function run(prompt, { label, phase, model, effort = 'high', extra = {} })
   if (!r || !r.ok) {
     const why = r ? r.problem : 'the agent stopped'
     log(`${label} failed: ${why}`)
+    failures.push(label)
     throw new Error(`${label} failed: ${why}`)
   }
   return r
@@ -76,23 +79,28 @@ async function run(prompt, { label, phase, model, effort = 'high', extra = {} })
 
 function need(results, names) {
   const failed = names.filter((_, i) => results[i] === null)
-  if (failed.length) throw new Error(`stopped: failed for ${failed.join(', ')}. Rerun those stages alone.`)
+  if (failed.length) {
+    throw new Error(`stopped: failed for ${failed.join(', ')} (stages: ${failures.join(', ')}). Rerun those stages alone.`)
+  }
   return results
 }
 
 function stage(stem, saveAs, vars, { note = '', model, phase, label = saveAs, extra } = {}) {
   const text = fill(P[stem], vars)
-  const shared = text.includes('<SHARED RULES>')
+  const usesShared = text.includes('<SHARED RULES>')
+  const shared = usesShared
     ? `\n\n===== SHARED RULES (prompts/shared-rules.md) =====\n${fill(P['shared-rules'], vars)}`
     : ''
+  const caveats = usesShared || text.includes('<METRIC CAVEATS>')
   const prompt = [
     `You run one stage of an engineering-judgement run, in ${A.mode} mode, as a fresh session.`,
     note,
     `Follow the prompt in the stage file below${solo ? ', changed by its "Solo mode" section if it has one' : ''}.`,
-    'Fill every placeholder it still has: paste the shared rules block where it says <SHARED RULES>, use the',
-    `text of ${RUN}/metrics/caveats.md for <METRIC CAVEATS>, and take anything it points to in another`,
-    `prompt file (such as <DIMENSIONS>) from ${SKILL}/references/prompts/. Save the filled prompt you will`,
-    `follow to ${RUN}/prompts/${saveAs}.md, then do the task.`,
+    usesShared && 'Paste the shared rules block below where the prompt says <SHARED RULES>.',
+    caveats && `Use the text of ${RUN}/metrics/caveats.md for <METRIC CAVEATS>.`,
+    'Fill every other placeholder it still has, taking anything it points to in another prompt file (such as',
+    `<DIMENSIONS>) from ${SKILL}/references/prompts/. Save the filled prompt you will follow to`,
+    `${RUN}/prompts/${saveAs}.md, then do the task.`,
     'Write only the outputs the stage file names. Return ok true when they are written, or ok false with the problem.',
     `\n===== STAGE FILE (prompts/${stem}.md) =====\n${text}${shared}`,
   ].filter(Boolean).join('\n')
@@ -282,7 +290,8 @@ need(await parallel([
 ]), ['facts page', 'judging'])
 
 phase('Synthesize')
-need(await parallel([health, methodology]), ['health page', 'methodology page'])
+await health()
+await methodology()
 
 phase('Check pages')
 need(await parallel(PAGES.map((page) => () => review(page))), PAGES)

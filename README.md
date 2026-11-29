@@ -2,7 +2,7 @@
 
 An agent skill that evaluates the engineering of one or more software products from their code, CI and real test runs, and writes three self-contained HTML pages: **Methodology**, **Engineering Facts** and **Engineering Health**.
 
-It is built to be trusted rather than to sound confident. Every fact names its source and how it was found. Suites are actually run. Every score is challenged by a separate session on a different model before it counts, judges compare products blind, the scoring rule is fixed before any score exists, and a validator checks the run folder before anything is shared.
+It is built to be trusted rather than to sound confident. Every fact names its source and how it was found. Suites are run where the user allows installs, and a suite that cannot run is recorded with its reason. Every score is challenged by a separate session before it counts, on a different model where the tool offers one. Judges compare products blind, the scoring rule is fixed before any score exists, and a validator checks the run folder before anything is shared.
 
 ## Install
 
