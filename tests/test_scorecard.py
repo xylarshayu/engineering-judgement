@@ -17,9 +17,10 @@ def cell(v, p="A", d="x"):
     return {p: {d: v}}
 
 
-def matrices(eng_v, eng_j, des_v, des_j):
-    return {"engineering": {"verifier": cell(eng_v), "judges": [cell(j) for j in eng_j]},
-            "design": {"verifier": cell(des_v), "judges": [cell(j) for j in des_j]}}
+def matrices(eng_v, eng_j, des_v, des_j, eng_dim="x", des_dim="x"):
+    """One product A; pass real dimension keys when the markdown is rendered."""
+    return {"engineering": {"verifier": cell(eng_v, d=eng_dim), "judges": [cell(j, d=eng_dim) for j in eng_j]},
+            "design": {"verifier": cell(des_v, d=des_dim), "judges": [cell(j, d=des_dim) for j in des_j]}}
 
 
 def read(path):
@@ -48,10 +49,10 @@ class ScorecardTests(unittest.TestCase):
         self.assertEqual(m, {"engineering": 6.0, "design": 7.0, "combined": 6.5})
 
     def test_table_rounds_once(self):
-        eng = {f"d{i}": 4 if i < 2 else 3 for i in range(13)}
+        eng = {d: 4 if i < 2 else 3 for i, d in enumerate(scorecard.LABELS["engineering"])}
         self.assertEqual(sum(eng.values()), 41)
         m = {"engineering": {"verifier": {"A": eng}, "judges": [{"A": eng}, {"A": eng}]},
-             "design": {"verifier": {"A": {"x": 3}}, "judges": [{"A": {"x": 3}}]}}
+             "design": {"verifier": {"A": {"tech_debt": 3}}, "judges": [{"A": {"tech_debt": 3}}]}}
         self.assertIn("| A | 3.2 | 3.0 | 3.1 |", scorecard.to_markdown(scorecard.aggregate(m)))
         with tempfile.TemporaryDirectory() as d:
             mp, out, md = (os.path.join(d, n) for n in ("m.json", "s.json", "s.md"))
@@ -76,35 +77,68 @@ class ScorecardTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "pass engineering, product A, dimension x"):
             scorecard.aggregate(m)
 
-    def test_markdown_sorted_single_table(self):
+    def test_markdown_sorted_means_table(self):
         res = {"means": {"B": {"engineering": 5, "design": 5, "combined": 5},
                          "C": {"engineering": 8, "design": 7, "combined": 7.5},
-                         "A": {"engineering": 5, "design": 5, "combined": 5}}}
+                         "A": {"engineering": 5, "design": 5, "combined": 5}},
+               "engineering": {p: {"ci_gating": 5} for p in "ABC"}, "design": {p: {"tech_debt": 5} for p in "ABC"}}
         lines = scorecard.to_markdown(res).splitlines()
-        table = [l for l in lines if l.startswith("|")]
-        self.assertEqual(table[0], "| Product | Engineering | Design | Combined |")
-        self.assertEqual([l.split(" | ")[0] for l in table[2:]], ["| C", "| A", "| B"])
-        self.assertIn("| C | 8.0 | 7.0 | 7.5 |", table)
+        means = lines[lines.index("| Product | Engineering | Design | Combined |"):]
+        means = means[:means.index("")]
+        self.assertEqual([l.split(" | ")[0] for l in means[2:]], ["| C", "| A", "| B"])
+        self.assertIn("| C | 8.0 | 7.0 | 7.5 |", means)
         self.assertEqual(len([l for l in lines if l.strip() and not l.startswith("|")]), 1)
+
+    def test_solo_sorted_by_name(self):
+        def two(d):
+            return {"Zed": {d: 9}, "Amp": {d: 3}}
+        m = {"engineering": {"verifier": two("ci_gating"), "judges": [two("ci_gating")]},
+             "design": {"verifier": two("tech_debt"), "judges": [two("tech_debt")]}}
+        md = scorecard.to_markdown(scorecard.aggregate(m))
+        rows = [l for l in md.splitlines() if l.startswith("| Amp") or l.startswith("| Zed")]
+        self.assertEqual(rows[:2], ["| Amp | 3.0 | 3.0 | 3.0 |", "| Zed | 9.0 | 9.0 | 9.0 |"])
+
+    def test_per_dimension_tables(self):
+        eng = {d: 6 for d in scorecard.LABELS["engineering"]}
+        des = {d: 7 for d in scorecard.LABELS["design"]}
+        m = {"engineering": {"verifier": {"B": {**eng, "ci_gating": 8}, "A": eng},
+                             "judges": [{"B": {**eng, "ci_gating": 9}, "A": eng}, {"B": eng, "A": eng}]},
+             "design": {"verifier": {"B": des, "A": {**des, "tech_debt": 6}}, "judges": [{"B": des, "A": des}]}}
+        lines = scorecard.to_markdown(scorecard.aggregate(m)).splitlines()
+        eng_at = lines.index("| Engineering system | A | B |")
+        self.assertEqual(lines[eng_at + 2], "| Codebase maturity | 6 | 6 |")
+        self.assertEqual([l.split(" | ")[0][2:] for l in lines[eng_at + 2:eng_at + 15]],
+                         list(scorecard.LABELS["engineering"].values()))
+        self.assertIn("| CI gating | 6 | 8 |", lines)
+        des_at = lines.index("| Design | A | B |")
+        self.assertEqual(lines[des_at + 1], "|---|---|---|")
+        self.assertEqual(len(lines), des_at + 10)
+        self.assertIn("| Tech debt (10 = little) | 6.5 | 7.0 |", lines)
+
+    def test_unknown_dimension_fails(self):
+        with self.assertRaisesRegex(ValueError, "unknown design dimension: x"):
+            scorecard.to_markdown(scorecard.aggregate(matrices(6, [6, 6], 7, [7], eng_dim="ci_gating")))
 
     def test_cli_writes_outputs_and_fails_on_gap(self):
         with tempfile.TemporaryDirectory() as d:
             mp = os.path.join(d, "m.json")
             out, md = os.path.join(d, "s.json"), os.path.join(d, "s.md")
+            good = matrices(6, [6, 6], 7, [7], eng_dim="ci_gating", des_dim="tech_debt")
             with open(mp, "w") as f:
-                json.dump(matrices(6, [6, 6], 7, [7]), f)
+                json.dump(good, f)
             self.assertEqual(cli(mp, "--out", out, "--md", md).returncode, 0)
             data = json.loads(read(out))
             self.assertIn("generated_at", data)
             self.assertEqual(data["means"]["A"]["combined"], 6.5)
             self.assertIn("| A | 6.0 | 7.0 | 6.5 |", read(md))
-            bad = matrices(6, [6, 6], 7, [7])
-            bad["engineering"]["judges"][0] = {"A": {}}
+            self.assertIn("| CI gating | 6 |", read(md))
+            self.assertIn("| Tech debt (10 = little) | 7.0 |", read(md))
+            good["engineering"]["judges"][0] = {"A": {}}
             with open(mp, "w") as f:
-                json.dump(bad, f)
+                json.dump(good, f)
             r = cli(mp, "--out", out, "--md", md)
             self.assertNotEqual(r.returncode, 0)
-            self.assertIn("pass engineering, product A, dimension x", r.stderr)
+            self.assertIn("pass engineering, product A, dimension ci_gating", r.stderr)
 
     def test_init_rules_stamps_and_refuses_second_run(self):
         with tempfile.TemporaryDirectory() as run:
@@ -119,6 +153,32 @@ class ScorecardTests(unittest.TestCase):
             self.assertNotEqual(r.returncode, 0)
             self.assertIn("already exists", r.stderr)
             self.assertEqual(read(os.path.join(run, "aggregation.md")), before)
+
+    def test_init_rules_refuses_after_reports(self):
+        with tempfile.TemporaryDirectory() as run:
+            os.makedirs(os.path.join(run, "reports", "engineering"))
+            with open(os.path.join(run, "reports", "engineering", "a--arch.md"), "w") as f:
+                f.write("# report\n")
+            r = cli("init-rules", run)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("reports/ already holds files", r.stderr)
+            self.assertFalse(os.path.exists(os.path.join(run, "aggregation.md")))
+
+    def test_init_rules_refuses_after_judging(self):
+        with tempfile.TemporaryDirectory() as run:
+            os.makedirs(os.path.join(run, "judging", "scores"))
+            with open(os.path.join(run, "judging", "scores", "engineering-judge-1.md"), "w") as f:
+                f.write("# scores\n")
+            r = cli("init-rules", run)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn("judging/ already holds files", r.stderr)
+            self.assertFalse(os.path.exists(os.path.join(run, "aggregation.md")))
+
+    def test_init_rules_allows_empty_folders(self):
+        with tempfile.TemporaryDirectory() as run:
+            os.makedirs(os.path.join(run, "reports", "engineering"))
+            os.makedirs(os.path.join(run, "judging"))
+            self.assertEqual(cli("init-rules", run).returncode, 0)
 
     def test_init_rules_refuses_after_scores(self):
         with tempfile.TemporaryDirectory() as run:
