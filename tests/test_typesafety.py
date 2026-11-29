@@ -47,7 +47,7 @@ class TypesafetyTest(unittest.TestCase):
     def test_tests_and_comments_not_counted(self):
         with tempfile.TemporaryDirectory() as d:
             for rel, text in {
-                "src/a.ts": "// const x = y as any;\nconst z = w as any;\nconst n = a!.b;\n// @ts-ignore\n",
+                "src/a.ts": "// const x = y as any;\nconst z = w as any;\nconst n = a!.b;\nconst m: Record<string, any> = {};\n// @ts-ignore\n",
                 "src/a.test.ts": "const t = u as any;\nconst v = (u as any) as never;\n",
                 "tests/b.ts": "const t = u as any;\n",
                 "src/types.d.ts": "declare const q: any;\n",
@@ -59,11 +59,20 @@ class TypesafetyTest(unittest.TestCase):
             r = typesafety.analyze_ts(d)
         self.assertEqual(r["counts"]["as_any"], 1)
         self.assertEqual(r["counts"]["as_never"], 0)
-        self.assertEqual(r["counts"]["any_annotation"], 0)
+        self.assertEqual(r["counts"]["any_annotation"], 1)
         self.assertEqual(r["counts"]["non_null"], 1)
         self.assertEqual(r["counts"]["ts_ignore"], 1)
-        self.assertEqual(r["ts_lines"], 2)
-        self.assertEqual(r["ts_share"], 0.5)
+        self.assertEqual(r["ts_lines"], 3)
+        self.assertEqual(r["ts_share"], 0.6)
+
+    def test_validation_lib_subpath_imports(self):
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "src"))
+            with open(os.path.join(d, "src", "a.ts"), "w") as f:
+                f.write("import { z } from 'zod/v4';\nimport { Value } from '@sinclair/typebox/value';\n"
+                        "import x from 'ajv/dist/2020';\nimport y from '@scope/other/zod';\n")
+            r = typesafety.analyze_ts(d)
+        self.assertEqual(r["validation_libraries"], ["@sinclair/typebox", "ajv", "zod"])
 
     def test_cli_writes_json(self):
         manifest = os.path.join(self.root, "MANIFEST.tsv")

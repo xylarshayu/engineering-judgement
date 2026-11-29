@@ -13,7 +13,7 @@ JS_EXT = {".js", ".jsx", ".mjs", ".cjs"}
 
 PATTERNS = {
     "as_any": re.compile(r"\bas any\b"),
-    "any_annotation": re.compile(r":\s*any\b|<any>|\bany\[\]"),
+    "any_annotation": re.compile(r":\s*any\b|<any>|\bany\[\]|,\s*any>"),
     "as_unknown_as": re.compile(r"\bas unknown as\b"),
     "as_never": re.compile(r"\bas never\b"),
     "non_null": re.compile(r"[\w)\]]!(?=[.)\[,;])"),
@@ -22,6 +22,11 @@ TS_IGNORE = re.compile(r"@ts-(ignore|nocheck|expect-error)")
 VALIDATION_LIBS = ["zod", "yup", "joi", "class-validator", "io-ts", "valibot", "ajv", "superstruct",
                    "@sinclair/typebox", "runtypes", "typia"]
 IMPORT_RE = re.compile(r"""(?:\bfrom\s+|\brequire\(\s*)['"]([^'"]+)['"]""")
+
+
+def package_name(spec):
+    parts = spec.split("/")
+    return "/".join(parts[:2] if spec.startswith("@") else parts[:1])
 
 
 def analyze_ts(path):
@@ -37,7 +42,7 @@ def analyze_ts(path):
             text = f.read()
         code = code_lines(text.splitlines(), ext)
         body = "\n".join(code)
-        libs.update(m for m in IMPORT_RE.findall(body) if m in VALIDATION_LIBS)
+        libs.update(n for n in map(package_name, IMPORT_RE.findall(body)) if n in VALIDATION_LIBS)
         if ext in JS_EXT:
             js_lines += len(code)
             continue
