@@ -50,6 +50,20 @@ class AnonymizeTest(Workspace):
         self.assertEqual(out, f"{aliases['core']} and {aliases['core-api']} and {aliases['core']}, "
                               "but score and core2 stay")
 
+    def test_separator_and_case_variants(self):
+        aliases = {"core-api": "Project-A", "acme": "Project-B"}
+        terms = {"core-api": ["core-api"], "acme": ["acme", "acme-web"]}
+        repos = {"acme": ["acme-web"]}
+        for v in ("core_api", "coreApi", "core api", "CoreAPI", "core.api", "Core-Api"):
+            self.assertEqual(anonymize.anonymize(f"x {v} y", terms, aliases, repos), "x Project-A y", v)
+            self.assertEqual(anonymize.leaks(f"x {v} y", terms), ["coreapi"], v)
+        for v in ("AcmeWeb", "acme web", "acme_web"):
+            self.assertEqual(anonymize.anonymize(v, terms, aliases, repos), "Project-B repo 1", v)
+            self.assertEqual(anonymize.leaks(v, terms), ["acmeweb"], v)
+
+    def test_alias_text_not_flagged(self):
+        self.assertEqual(anonymize.leaks("Project-A repo 1", {"": ["a", "repo"]}), [])
+
     def test_repo_names_numbered(self):
         out = anonymize.anonymize("web, api and acme", {"acme": ["acme", "api", "web"]}, {"acme": "Project-A"},
                                   {"acme": ["api", "web"]})
@@ -89,6 +103,33 @@ class AnonymizeTest(Workspace):
         self.assertEqual(res.returncode, 0, res.stderr)
         with open(self.path("bundle", "r.md")) as f:
             self.assertEqual(f.read(), f"{self.alias('Acme')} tool\n")
+
+    def test_shared_repo_name_untouched(self):
+        self.write("reports/r.md", "web and acme-api and zed\n")
+        res = self.run_cli([("Acme", "web"), ("Acme", "acme-api"), ("Zed", "web")])
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertEqual(res.stderr.count("notice: repo name 'web'"), 1)
+        with open(self.path("bundle", "r.md")) as f:
+            self.assertEqual(f.read(), f"web and {self.alias('Acme')} repo 1 and {self.alias('Zed')}\n")
+
+    def test_output_collision_refused(self):
+        self.write("reports/Acme.md", "a\n")
+        self.write("reports/acme.md", "b\n")
+        res = self.run_cli([("Acme", "acme-web")])
+        self.assertEqual(res.returncode, 2)
+        self.assertIn("Acme.md", res.stderr)
+        self.assertIn("acme.md", res.stderr)
+        self.assertFalse(os.path.exists(self.path("bundle")))
+
+    def test_mask_symlink_and_trailing_slash(self):
+        real = self.path("real")
+        os.makedirs(real)
+        os.symlink(real, self.path("link"))
+        self.write("reports/r.md", f"{real}/a and {self.path('link')}/b\n")
+        res = self.run_cli([("Acme", "acme-web")], "--mask", self.path("link") + "/")
+        self.assertEqual(res.returncode, 0, res.stderr)
+        with open(self.path("bundle", "r.md")) as f:
+            self.assertEqual(f.read(), "<ROOT>/a and <ROOT>/b\n")
 
     def test_map_outside_bundle(self):
         self.write("reports/r.md", "x\n")
