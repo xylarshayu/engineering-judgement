@@ -4,7 +4,7 @@ How to run the stages in `stages.md` with whatever your agent tool offers. The s
 
 ## What a stage is
 
-A stage receives one filled prompt (shared rules plus the stage prompt, placeholders replaced), saved as `<RUN>/prompts/<stem>--<product or pass or n>.md`, and writes its output to the run folder. Producer stages may share one session. Verifiers, judges, the integrity critic and source checkers must each be a fresh session. Pass inputs as file paths in the run folder, not as pasted conversation history.
+A stage receives one filled prompt (shared rules plus the stage prompt, placeholders replaced), saved as `<RUN>/prompts/<stem>--<product or pass or n>.md`, and writes its output to the run folder. Producer stages may share one session. Verifiers, judges, the integrity critic and source checkers must each be a fresh session. The design evaluator never shares a session with the engineering evaluators, because design never reads engineering. Pass inputs as file paths in the run folder, not as pasted conversation history.
 
 ## Three ways to map stages
 

@@ -99,7 +99,8 @@ def main(argv=None):
             result = aggregate(json.load(f))
         with open(args.out, "w", encoding="utf-8") as f:
             json.dump({"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                       **result}, f, indent=2)
+                       **result, "means": {p: {k: round(v, 2) for k, v in m.items()}
+                                           for p, m in result["means"].items()}}, f, indent=2)
         with open(args.md, "w", encoding="utf-8") as f:
             f.write(to_markdown(result))
         return 0

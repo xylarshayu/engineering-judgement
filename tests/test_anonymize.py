@@ -89,11 +89,17 @@ class AnonymizeTest(Workspace):
         self.assertEqual(sorted(m.values()), ["Project-A", "Project-B", "Project-C"])
         self.assertEqual(anonymize.alias_map(names, "seed4"), m)
 
-    def test_underscore_is_part_of_a_word(self):
+    def test_underscore_joins_product_names(self):
+        terms, aliases, repos = {"acme": ["acme", "ledger", "zeta"]}, {"acme": "Project-A"}, {"acme": ["ledger"]}
+        out = anonymize.anonymize("acme_client, ACME_API_KEY, zeta_mode and ledger", terms, aliases, repos)
+        self.assertEqual(out, "Project-A_client, Project-A_API_KEY, Project-A_mode and Project-A repo 1")
+        self.assertEqual(anonymize.leaks("acme_client and zeta_mode", terms, repos), ["acme", "zeta"])
+
+    def test_underscore_is_part_of_a_repo_word(self):
         terms, aliases, repos = {"acme": ["acme", "ledger"]}, {"acme": "Project-A"}, {"acme": ["ledger"]}
-        out = anonymize.anonymize("ledger_rules, ledger and acme_key", terms, aliases, repos)
-        self.assertEqual(out, "ledger_rules, Project-A repo 1 and acme_key")
-        self.assertEqual(anonymize.leaks("ledger_rules and acme_key", terms), [])
+        out = anonymize.anonymize("ledger_rules and ledger", terms, aliases, repos)
+        self.assertEqual(out, "ledger_rules and Project-A repo 1")
+        self.assertEqual(anonymize.leaks("ledger_rules", terms, repos), [])
 
     def test_generic_repo_name_untouched(self):
         self.write("reports/r.md", "api_contract_discipline: the api and acme-web of Acme\n")

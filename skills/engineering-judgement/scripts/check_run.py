@@ -61,14 +61,14 @@ def check_order(run):
     found = STAMP.findall(read(path))
     if not found:
         return ["check 2: aggregation.md has no fixed-before-scores stamp"]
-    for raw in found:
+    for raw in reversed(found):
         try:
             stamp = parse_time(raw)
             break
         except ValueError:
             continue
     else:
-        return [f"check 2: unparseable stamp {found[0]!r}"]
+        return [f"check 2: unparseable stamp {found[-1]!r}"]
     files = sorted(glob.glob(os.path.join(run, "scoring", "*.json")))
     if not files:
         return ["check 2: no scoring/*.json to compare against"]

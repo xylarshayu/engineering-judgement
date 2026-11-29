@@ -1,6 +1,6 @@
 # Engineering pass: verification evaluator
 
-One per product, fresh session, in parallel with the architecture evaluator.
+One per product, a producer stage (may share a session with other producers), in parallel with the architecture evaluator.
 
 - **Inputs:** shared rules, the code under `<ROOT>/<PRODUCT>/`, `<RUN>/metrics/*`, `<RUN>/runs/<PRODUCT>--*.json`.
 - **Output:** `<RUN>/reports/engineering/<PRODUCT>--verify.md`, ending with the json block below.

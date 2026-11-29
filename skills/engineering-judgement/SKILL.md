@@ -1,6 +1,6 @@
 ---
 name: engineering-judgement
-description: Evaluate, compare or audit the engineering of one or more software products or codebases from their code, CI and real test runs, and produce three evidence-backed pages (Methodology, Engineering Facts, Engineering Health) with sourced facts and independently checked 1 to 10 scores. Use when the user asks for an engineering audit, maturity assessment or due-diligence read of a codebase's engineering quality (for example before an acquisition), wants to know how healthy or mature a codebase's engineering is, wants several products or repos compared on engineering quality, or wants only the sourced engineering facts without scores. Not for reviewing one PR or diff, finding bugs in a file, or a guided tour of how a codebase works.
+description: Evaluate, compare or audit the engineering of one or more software products or codebases from their code, CI and real test runs, and produce three evidence-backed pages (Methodology, Engineering Facts, Engineering Health) with sourced facts and independently checked 1 to 10 scores. Use when the user asks for an engineering audit, maturity assessment or due-diligence read of a codebase's engineering quality (for example before an acquisition), wants to know how healthy or mature a codebase's engineering is, wants several products or repos compared on engineering quality, or wants only the sourced engineering facts (the Engineering Facts page). Not for reviewing one PR or diff, finding bugs in a file, or a guided tour of how a codebase works.
 license: MIT
 metadata:
   source: https://github.com/xylarshayu/engineering-judgement
@@ -34,7 +34,7 @@ Every run meets all eleven, each shown by an artifact: [`references/properties.m
 Follow [`references/stages.md`](references/stages.md): scope, fix the rules, measure, caveats, facts, engineering and design evaluation, verify, anonymize (comparative), judge, synthesize, critique, methodology page, source checks, render. It lists what each stage reads, writes and runs. Map the stages onto your tool with [`references/orchestration.md`](references/orchestration.md). Non-negotiables:
 
 - Every model stage gets one filled prompt from `references/prompts/`, saved as `<RUN>/prompts/<stem>--<product or pass or n>.md` before it is sent (for example `verifier--<product>.md`, `facts-collector--part-2.md`, `judge-engineering--1.md`, `source-checker--facts-1.md`).
-- Producer stages may share one session. Verifiers, judges, the integrity critic and source checkers must each be a fresh session.
+- Producer stages may share one session. Verifiers, judges, the integrity critic and source checkers must each be a fresh session. The design evaluator never shares a session with the engineering evaluators, because design never reads engineering.
 - Checkers (verifiers, judges, integrity critic, source checkers) use a different model family from producers where your tool offers one.
 - `scorecard.py init-rules <RUN>` runs before any score or judge file exists.
 - Pages follow [`references/pages.md`](references/pages.md) and the plans in `references/templates/`; aggregation follows [`references/aggregation.md`](references/aggregation.md).
@@ -75,4 +75,4 @@ TypeScript and JavaScript are measured on every facts row. Other stacks are meas
 
 ## Done
 
-A run is done only when every page has a source check with dispositions, the pages are rendered with `--fresh`, and `python3 <SKILL>/scripts/check_run.py <RUN> [--terms <file>]` exits 0. Then hand over the three `index.html` files, Methodology first. If the user asked for facts only, still run the full method (the facts page cites the same run) and hand over the Facts page on its own; the other two stay available.
+A run is done only when every page has a source check with dispositions, the pages are rendered with `--fresh`, and `python3 <SKILL>/scripts/check_run.py <RUN> [--terms <file>]` exits 0. Then hand over the three `index.html` files, Methodology first. If the user asked for facts only, still run the full method (the facts page cites the same run) and hand over the Facts page on its own. That page holds the sourced, tagged fact rows and the mechanical facts score (`score.py`'s chapter and Overall rows), so tell the user it carries that score. The judged scores stay on the Health page, which with Methodology stays available.

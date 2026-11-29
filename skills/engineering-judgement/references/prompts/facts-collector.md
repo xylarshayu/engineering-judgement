@@ -1,6 +1,6 @@
 # Facts collector
 
-Two parts. Part 1 runs once per product, each in a fresh session. Part 2 runs once, after every Part 1, in a fresh session.
+Two parts, both producer stages (they may share a session with other producers). Part 1 runs once per product. Part 2 runs once, after every Part 1.
 
 - **Inputs:** shared rules, `<RUN>/MANIFEST.tsv`, `<RUN>/metrics/*`, the code under `<ROOT>/<PRODUCT>/`, `references/thresholds.md`, `references/templates/facts.plan.md`.
 - **Outputs:** Part 1: `<RUN>/runs/<PRODUCT>--<repo>.json` per repo and `<RUN>/facts/<PRODUCT>.md`. Part 2: `<RUN>/scoring/rows.json`, `<RUN>/pages/facts/plan.md`, `<RUN>/scoring/score.json`, `<RUN>/scoring/score.md`.

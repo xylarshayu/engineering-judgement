@@ -41,7 +41,7 @@ flowchart LR
 | Integrity critic | 1 | `<model>` | yes |
 | Source checkers | 1 per page per check | `<model>` | the page's sources |
 
-`<Tool used and how stages were run: parallel subagents, a workflow engine, or sequential fresh sessions. If only one model family was available, say so here.>`
+`<Tool used and how stages were run: parallel subagents, a workflow engine, or sequential sessions (producers sharing one, each checker fresh). If only one model family was available, say so here.>`
 
 <!-- chapter: 2. Scope (P1) -->
 

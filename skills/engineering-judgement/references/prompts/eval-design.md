@@ -1,6 +1,6 @@
 # Design pass: evaluator
 
-One per product, fresh session, read-only (no installs, no runs). Independent of the engineering pass.
+One per product, a producer stage, read-only (no installs, no runs). Independent of the engineering pass: never in a session that ran an engineering evaluator, because design never reads engineering.
 
 - **Inputs:** shared rules, the code under `<ROOT>/<PRODUCT>/`, `<RUN>/metrics/*`.
 - **Output:** `<RUN>/reports/design/<PRODUCT>--design.md`, ending with the json block below.

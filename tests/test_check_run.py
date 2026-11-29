@@ -126,6 +126,10 @@ class CheckRunTest(unittest.TestCase):
               f"\nfixed-before-scores: <time>\n\nfixed-before-scores: {STAMP}\n")
         self.assertEqual(self.failures(), [])
 
+    def test_last_valid_stamp_wins(self):
+        write(self.path("aggregation.md"), f"fixed-before-scores: 2026-11-29T12:00:00Z\n\nfixed-before-scores: {STAMP}\n")
+        self.assertEqual(self.failures(), [])
+
     def test_missing_aggregation(self):
         os.remove(self.path("aggregation.md"))
         self.assertFails(2)
@@ -180,6 +184,10 @@ class CheckRunTest(unittest.TestCase):
         self.edit("pages/health/index.html", "<body", "<p>ZebraCorp</p><body")
         self.assertFails(6)
 
+    def test_term_in_json_block(self):
+        self.edit("pages/health/index.html", "<body", '<script type="application/json" id="t">{"a": "ZebraCorp"}</script><body')
+        self.assertFails(6)
+
     def test_term_reported_by_number(self):
         self.edit("pages/health/plan.md", "# Health", "# Health ZebraCorp")
         r = subprocess.run([sys.executable, SCRIPT, self.run_dir, "--terms", self.terms], capture_output=True, text=True)
@@ -230,6 +238,10 @@ class CheckRunTest(unittest.TestCase):
         write(self.path("judging", "bundle", "zebra-corp.md"), "text\n")
         out = check_run.check(self.run_dir)
         self.assertTrue(any(f.startswith("check 10:") for f in out), out)
+
+    def test_product_joined_by_underscore_in_bundle(self):
+        write(self.path("judging", "bundle", "Project-A.md"), "OTTERWORKS_API_KEY is set\n")
+        self.assertIn("check 10: product 'otterworks' in bundle Project-A.md", check_run.check(self.run_dir))
 
     def test_empty_bundle(self):
         os.remove(self.path("judging", "bundle", "Project-A.md"))

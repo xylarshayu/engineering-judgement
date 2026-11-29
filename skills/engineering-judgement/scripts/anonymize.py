@@ -36,11 +36,21 @@ def term_pattern(term):
     return r"[-_ .]?".join(map(re.escape, TOKEN.findall(term)))
 
 
-def pattern(words):
+def repo_words(terms, repos):
+    """Repo names that are not also a product name or extra term."""
+    repos = repos or {}
+    named = {norm(t) for p, ts in terms.items() for t in ts if t == p or t not in repos.get(p, [])}
+    return {norm(r) for rs in repos.values() for r in rs} - named
+
+
+def pattern(words, repo=frozenset()):
+    """`_` splits words around product names (acme_client) but not around repo names (api_contract_discipline)."""
     words = sorted({w for w in words if TOKEN.search(w)}, key=len, reverse=True)
     if not words:
         return None
-    return re.compile(r"(?<![A-Za-z0-9_])(?:" + "|".join(map(term_pattern, words)) + r")(?![A-Za-z0-9_])", re.I)
+    edge = {True: (r"(?<![A-Za-z0-9_])", r"(?![A-Za-z0-9_])"), False: (r"(?<![A-Za-z0-9])", r"(?![A-Za-z0-9])")}
+    alts = ["{0}{2}{1}".format(*edge[norm(w) in repo], term_pattern(w)) for w in words]
+    return re.compile("|".join(alts), re.I)
 
 
 def anonymize(text, terms, aliases, repos=None):
@@ -56,12 +66,12 @@ def anonymize(text, terms, aliases, repos=None):
         for t in ts:
             if t == product or t not in product_repos:
                 replacement[norm(t)] = aliases[product]
-    regex = pattern(t for ts in terms.values() for t in ts if norm(t) in replacement)
+    regex = pattern((t for ts in terms.values() for t in ts if norm(t) in replacement), repo_words(terms, repos))
     return regex.sub(lambda m: replacement[norm(m.group(0))], text) if regex else text
 
 
-def leaks(text, terms):
-    regex = pattern(t for ts in terms.values() for t in ts)
+def leaks(text, terms, repos=None):
+    regex = pattern((t for ts in terms.values() for t in ts), repo_words(terms, repos))
     return sorted({norm(m.group(0)) for m in regex.finditer(ALIAS.sub("", text))}) if regex else []
 
 
@@ -114,7 +124,7 @@ def main():
               file=sys.stderr)
     generic = (GENERIC & owners.keys()) - shared - names
     for k in sorted(generic):
-        print(f"notice: repo name {k!r} is a generic word; not replaced or leak-checked", file=sys.stderr)
+        print(f"notice: repo name {k!r} is a generic word that cannot identify a product; not replaced or leak-checked", file=sys.stderr)
     terms = {p: [p] + [r for r in repos[p] if norm(r) not in shared | generic] for p in products}
     for key, ts in (read_extra(args.extra_terms, aliases) if args.extra_terms else {}).items():
         terms.setdefault(key, []).extend(ts)
@@ -152,7 +162,7 @@ def main():
         os.makedirs(os.path.dirname(dest), exist_ok=True)
         with open(dest, "w", encoding="utf-8") as f:
             f.write(body)
-        found += [f"{out_rel}: {t}" for t in leaks(out_rel + "\n" + body, terms)]
+        found += [f"{out_rel}: {t}" for t in leaks(out_rel + "\n" + body, terms, repos)]
 
     os.makedirs(os.path.dirname(map_path), exist_ok=True)
     with open(map_path, "w", encoding="utf-8") as f:

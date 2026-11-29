@@ -1,6 +1,6 @@
 # Synthesis
 
-Once, after every judge, fresh session, the evaluators' model family. It writes the Engineering Health page.
+Once, after every judge, a producer stage (may share a session with other producers), the evaluators' model family. It writes the Engineering Health page.
 
 - **Inputs:** shared rules, every named report under `<RUN>/reports/`, `<RUN>/judging/scores/*.md`, `<RUN>/private/alias-map.json` (comparative mode), `<RUN>/aggregation.md`, `<RUN>/metrics/*`, `<RUN>/runs/*.json`, `references/templates/health.plan.md`.
 - **Outputs:** `<RUN>/scoring/matrices.json`, `<RUN>/scoring/scorecard.json`, `<RUN>/scoring/scorecard.md`, `<RUN>/pages/health/plan.md`.

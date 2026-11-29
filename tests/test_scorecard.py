@@ -53,6 +53,13 @@ class ScorecardTests(unittest.TestCase):
         m = {"engineering": {"verifier": {"A": eng}, "judges": [{"A": eng}, {"A": eng}]},
              "design": {"verifier": {"A": {"x": 3}}, "judges": [{"A": {"x": 3}}]}}
         self.assertIn("| A | 3.2 | 3.0 | 3.1 |", scorecard.to_markdown(scorecard.aggregate(m)))
+        with tempfile.TemporaryDirectory() as d:
+            mp, out, md = (os.path.join(d, n) for n in ("m.json", "s.json", "s.md"))
+            with open(mp, "w") as f:
+                json.dump(m, f)
+            self.assertEqual(cli(mp, "--out", out, "--md", md).returncode, 0)
+            self.assertEqual(json.loads(read(out))["means"]["A"], {"engineering": 3.15, "design": 3.0, "combined": 3.08})
+            self.assertIn("| A | 3.2 | 3.0 | 3.1 |", read(md))
 
     def test_disagreement_listed(self):
         r = scorecard.aggregate(matrices(5, [8, 6], 7, [7]))
