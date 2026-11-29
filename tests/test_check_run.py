@@ -217,6 +217,11 @@ class CheckRunTest(unittest.TestCase):
         shutil.rmtree(self.path("judging"))
         self.assertEqual([f for f in check_run.check(self.run_dir) if f.startswith("check 10:")], [])
 
+    def test_two_product_run_needs_no_bundle(self):
+        write(self.path("MANIFEST.tsv"), "product\trepo\nZebraCorp\tzebra-api\nOtterWorks\totter-web\n")
+        shutil.rmtree(self.path("judging"))
+        self.assertEqual([f for f in check_run.check(self.run_dir) if f.startswith("check 10:")], [])
+
     def test_alias_map_under_judging(self):
         write(self.path("judging", "alias-map.json"), "{}")
         self.assertFails(10)

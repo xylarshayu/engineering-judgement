@@ -2,7 +2,7 @@
 
 Once, on the Engineering Health page, fresh session, a different model family from the synthesis where the tool offers one. It does not edit the page; the synthesis applies its findings.
 
-- **Inputs:** shared rules, `<RUN>/pages/health/plan.md`, every named report, `<RUN>/judging/scores/*.md`, `<RUN>/private/alias-map.json`, `<RUN>/aggregation.md`, `<RUN>/scoring/*`, `<RUN>/metrics/*`, the code.
+- **Inputs:** shared rules, `<RUN>/pages/health/plan.md`, every named report, `<RUN>/judging/scores/*.md`, `<RUN>/private/alias-map.json` (comparative mode), `<RUN>/aggregation.md`, `<RUN>/scoring/*`, `<RUN>/metrics/*`, the code.
 - **Output:** `<RUN>/checks/health--integrity.md`: findings, a bias check, and a `## Dispositions` section the synthesis fills in.
 - **Tags:** each finding cites the page line and the source that contradicts it.
 - **Must not see:** the synthesis session or its reasoning, or who asked.
@@ -31,4 +31,4 @@ After the critic: the synthesis applies each finding on its merits, in either di
 
 ## Solo mode
 
-Unchanged, plus: check that the page ranks nothing and that two products are each read against the calibration, not against each other. With one product, the asymmetry check runs across its repos.
+Unchanged, except that there is no alias map: the judge files are already keyed by product name. Also check that the page ranks nothing and that two products are each read against the calibration, not against each other. With one product, the asymmetry check runs across its repos.

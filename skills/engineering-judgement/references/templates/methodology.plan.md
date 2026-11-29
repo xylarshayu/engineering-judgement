@@ -23,7 +23,7 @@ flowchart LR
   C --> K
 ```
 
-**P0.** `<Mode: comparative (3 or more products, ranked) or solo (1 or 2, against stated bars and the calibration).>` Each pass has the same shape: evaluate, try to refute, judge blind, combine by fixed rules, then audit the written result.
+**P0.** `<Mode: comparative (3 or more products, ranked) or solo (1 or 2, against stated bars and the calibration).>` Each pass has the same shape: evaluate, try to refute, judge, combine by fixed rules, then audit the written result. `<Comparative: judges read letter-anonymized reports. Solo: judges read the named reports and score against the calibration; there is no anonymizing step.>`
 
 **Which model did each job.** Every stage was a fresh session that knew only what its prompt gave it.
 
@@ -33,10 +33,10 @@ flowchart LR
 | Facts collector | `<n>` | `<model>` | yes, and ran suites |
 | Engineering evaluators (architecture, verification) | `<n>` per product | `<model>` | yes |
 | Engineering verifier | 1 per product | `<model>` | yes |
-| Engineering judges | 2 | `<model>` | none, anonymized reports only |
+| Engineering judges | 2 | `<model>` | `<none, anonymized reports only (comparative) or none, named reports only (solo)>` |
 | Design evaluator | 1 per product | `<model>` | yes, read-only |
 | Design verifier | 1 per product | `<model>` | yes |
-| Design judge | 1 | `<model>` | none, anonymized reports only |
+| Design judge | 1 | `<model>` | `<none, anonymized reports only (comparative) or none, named reports only (solo)>` |
 | Synthesis | 1 | `<model>` | yes |
 | Integrity critic | 1 | `<model>` | yes |
 | Source checkers | 1 per page per check | `<model>` | the page's sources |
@@ -65,9 +65,9 @@ flowchart LR
 
 <!-- chapter: 4. The two passes (P0) -->
 
-**Engineering pass, 13 dimensions.** Architecture lens: codebase maturity, organization coherence, code cleanliness, architecture fit, runtime robustness, modernity, security posture, operability and observability, docs and onboarding. Verification lens: verification breadth, verification honesty, CI gating, test maintainability. Two evaluators per product, one per lens, then an adversarial verifier who rechecks the load-bearing claims in the code, in both directions, and corrects scores with evidence. Then two blind judges with different weightings.
+**Engineering pass, 13 dimensions.** Architecture lens: codebase maturity, organization coherence, code cleanliness, architecture fit, runtime robustness, modernity, security posture, operability and observability, docs and onboarding. Verification lens: verification breadth, verification honesty, CI gating, test maintainability. Two evaluators per product, one per lens, then an adversarial verifier who rechecks the load-bearing claims in the code, in both directions, and corrects scores with evidence. Then two judges with different weightings, `<comparative: reading letter-anonymized reports; solo: reading the named reports against the calibration>`.
 
-**Design pass, 8 dimensions.** Solution design, API and contract discipline, type safety, structure and boundaries, implementation quality, engineering proportionality, tech debt (10 = little), problem-solving novelty (5 = standard patterns done well). One read-only evaluator per product, which does not read the engineering reports; a verifier who does, to surface contradictions; one blind judge with no code access.
+**Design pass, 8 dimensions.** Solution design, API and contract discipline, type safety, structure and boundaries, implementation quality, engineering proportionality, tech debt (10 = little), problem-solving novelty (5 = standard patterns done well). One read-only evaluator per product, which does not read the engineering reports; a verifier who does, to surface contradictions; one judge with no code access, `<comparative: reading letter-anonymized reports; solo: reading the named reports against the calibration>`.
 
 **Calibration.** Every score is 1 to 10: 5 is a typical mid-size product codebase, 8 a strong professional team, 10 exemplary.
 
@@ -77,7 +77,7 @@ flowchart LR
 
 - **Integrity critic.** A separate session recomputed every cell from the source matrices, opened cited references in the code, and hunted for asymmetry, drift and unbacked claims. Each finding was applied or answered in writing.
 - **Source checkers.** Each page was checked by a fresh session given the page and its sources, not the author's reasoning: numbers, attribution, comparative words ("only", "all", "first"), and symmetry between products. Findings were applied on their merits, in either direction, and rejections recorded with reasons. `<How many checks per page.>`
-- **Run validator.** `scripts/check_run.py` checked the run folder: manifest, rule stamp before scores, tags, no gaps without a reason, no local paths or private terms, fresh renders, checker dispositions, the scorecard on the page, and a leak-free judging bundle.
+- **Run validator.** `scripts/check_run.py` checked the run folder: manifest, rule stamp before scores, tags, no gaps without a reason, no local paths or private terms, fresh renders, checker dispositions, the scorecard on the page, `<comparative: and a leak-free judging bundle; solo: no bundle check, since judges read named reports>`.
 
 <!-- chapter: 6. Fairness rules (P1) -->
 
@@ -92,7 +92,7 @@ flowchart LR
 - **Plus or minus 1 on every score.** Gaps under about 1 point are ties.
 - **Suites not run.** `<Which, and why.>`
 - **Outside the repos.** `<Pipelines, services or config the evaluation could not see.>`
-- **Hiding names is imperfect.** A product's stack or problem can hint at which one it is.
+- **Hiding names.** `<Comparative: imperfect, since a product's stack or problem can hint at which one it is. Solo: not used; judges read the named reports, scored against the calibration.>`
 - **Shared blind spots.** `<One model family, or two; a mistake every model is prone to can survive every stage.>`
 - **A snapshot.** The code at `<DATE>`. A fix merged later is not reflected.
 
@@ -110,11 +110,11 @@ new <RUN>/aggregation.md -- scripts/scorecard.py init-rules, before any score
 new <RUN>/metrics/ -- scripts/metrics.py and scripts/typesafety.py
 new <RUN>/scoring/rows.json -- the facts collector, then scripts/score.py
 # Run both passes
-> Evaluators, verifiers, scripts/anonymize.py, blind judges, then the synthesis and scripts/scorecard.py.
+> Evaluators, verifiers, scripts/anonymize.py and blind judges (comparative mode) or judges on the named reports (solo mode), then the synthesis and scripts/scorecard.py.
 # Check and render
 > Integrity critic, a source check on every page, render with --fresh, then scripts/check_run.py until it exits 0.
 ```
 
 `<Deviations from the stages in this run, if any.>`
 
-A rerun on a different model mix will differ in detail. The part to compare is the ranking and the size of the gaps.
+A rerun on a different model mix will differ in detail. The part to compare is the ranking and the size of the gaps, or in solo mode the scores against the calibration.

@@ -19,10 +19,10 @@ A stage is one fresh session that receives one filled prompt (shared rules plus 
 ## What must stay separate
 
 - **Producer and checker.** Verifiers, judges, the integrity critic and source checkers are fresh sessions, never a continuation of the session that wrote what they check, and never shown its reasoning. They get the written output and the sources.
-- **Judges see only the bundle.** A judge's inputs are `<RUN>/judging/bundle/<pass>/` and the dimension tables. No code, no named reports, no metrics files, no `<RUN>/private/`, no other judge's output.
+- **Comparative judges see only the bundle.** In comparative mode, copy `<RUN>/judging/bundle/<pass>/` to a fresh temp folder outside `<RUN>` and give the judge only that folder (stage 10 in `stages.md`); copy its output back to `<RUN>/judging/scores/`. No code, no named reports, no metrics files, no `<RUN>/private/`, no other judge's output. In solo mode there is no bundle: judges read the named reports in `<RUN>/reports/<pass>/`, and still see no code, metrics files or other judge's output.
 - **The two passes.** Design evaluators do not read `<RUN>/reports/engineering/`. Design verifiers do, to surface contradictions.
 - **The requester.** No stage is told who asked or which product, if any, the requester works on. Check each filled prompt before sending it.
-- **The alias map.** `<RUN>/private/alias-map.json` goes only to the synthesis and the integrity critic.
+- **The alias map (comparative mode).** `<RUN>/private/alias-map.json` goes only to the synthesis and the integrity critic. Solo runs have none.
 
 ## Choosing models
 

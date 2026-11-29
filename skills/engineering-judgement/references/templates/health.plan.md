@@ -13,7 +13,7 @@ Chapters are marked by priority:
 - **P1**: read before you act on a product (chapters 2, 5 to 8, and 10 to 12).
 - **P2**: how the evaluation was done and where it can be wrong (chapters 13 and 14).
 
-`<Solo mode: one or two products, each read against the calibration (5 typical, 8 strong professional team, 10 exemplary), not against each other. Remove chapter 11 and every rank.>`
+`<Solo mode: one or two products, each read against the calibration (5 typical, 8 strong professional team, 10 exemplary), not against each other. Remove chapter 11 and every rank. Judges read the named reports, so chapter 13 says so and drops the hiding-names limit.>`
 
 <!-- chapter: 1. The result (P0) -->
 
@@ -147,8 +147,8 @@ flowchart LR
   C --> E2["Design pass: one evaluation per product, read-only"]
   E1 --> V1["Adversarial verifier per product"]
   E2 --> V2["Adversarial verifier per product"]
-  V1 --> J1["Two blind judges"]
-  V2 --> J2["One blind judge, no code access"]
+  V1 --> J1["Two judges"]
+  V2 --> J2["One judge, no code access"]
   J1 --> R["Cells by the fixed rule, then integrity critic and source check"]
   J2 --> R
 ```
@@ -156,7 +156,7 @@ flowchart LR
 **P2.** The methodology page covers the method in full, with what is needed to rerun it.
 
 - **Adversarial checks.** `<How many claims the verifiers checked, refuted and corrected, per pass.>`
-- **Blind scoring.** `<How judges saw the reports.>`
+- **How judges saw the reports.** `<Comparative: letter-anonymized, with the leak check. Solo: the named reports, scored against the calibration.>`
 - **Rules fixed in advance.** `<The rule, the stamp time, and any change made before it.>`
 - **Integrity check.** `<What the critic recomputed, how many references it opened, how many were accurate, and what changed.>`
 
@@ -165,7 +165,7 @@ flowchart LR
 - `<Suites not run, and where their status came from.>`
 - `<Pipelines or parts of a product outside the repos read.>`
 - `<Products at different ages or stages; scores describe the code at the snapshot, not its direction.>`
-- `<Where hiding names was imperfect.>`
+- `<Comparative: where hiding names was imperfect. Solo: remove this line.>`
 - `<Model limits: one family, or two.>`
 
 <!-- collapsible: Appendix: source matrices for every cell -->

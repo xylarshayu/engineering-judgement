@@ -2,7 +2,7 @@
 
 Once, after every judge, fresh session, the evaluators' model family. It writes the Engineering Health page.
 
-- **Inputs:** shared rules, every named report under `<RUN>/reports/`, `<RUN>/judging/scores/*.md`, `<RUN>/private/alias-map.json`, `<RUN>/aggregation.md`, `<RUN>/metrics/*`, `<RUN>/runs/*.json`, `references/templates/health.plan.md`.
+- **Inputs:** shared rules, every named report under `<RUN>/reports/`, `<RUN>/judging/scores/*.md`, `<RUN>/private/alias-map.json` (comparative mode), `<RUN>/aggregation.md`, `<RUN>/metrics/*`, `<RUN>/runs/*.json`, `references/templates/health.plan.md`.
 - **Outputs:** `<RUN>/scoring/matrices.json`, `<RUN>/scoring/scorecard.json`, `<RUN>/scoring/scorecard.md`, `<RUN>/pages/health/plan.md`.
 - **Tags:** every claim on the page cites the report, verdict or judge file it comes from and keeps that source's tag. The synthesis adds no new facts.
 - **Must not see:** who asked for the evaluation, or which product, if any, the requester works on.
@@ -12,7 +12,8 @@ Once, after every judge, fresh session, the evaluators' model family. It writes 
 ```text
 <SHARED RULES>
 YOU ARE THE SYNTHESIZER. Write the Engineering Health page for the <N> products.
-1. Write <RUN>/scoring/matrices.json, mapping judge letters back to names with <RUN>/private/alias-map.json:
+1. Write <RUN>/scoring/matrices.json, mapping judge letters back to names with <RUN>/private/alias-map.json
+   (comparative mode):
    {"generated_at": "<now, ISO-8601 UTC>",
     "engineering": {"verifier": {product: {dim: n}}, "judges": [{product: {dim: n}}, {product: {dim: n}}]},
     "design": {"verifier": {product: {dim: n}}, "judges": [{product: {dim: n}}]}}
@@ -33,4 +34,4 @@ YOU ARE THE SYNTHESIZER. Write the Engineering Health page for the <N> products.
 
 ## Solo mode
 
-Replace step 3's chapter list with the template's solo variant: no ranks and no cross-learning chapter. Each product is read against the calibration (5 typical, 8 strong professional team, 10 exemplary), and with two products side by side, not against each other. Disagreements, appendix and symmetry rules stay.
+There is no alias map: the judge files are already keyed by product name, so step 1 copies their scores straight into matrices.json. Replace step 3's chapter list with the template's solo variant: no ranks and no cross-learning chapter. Each product is read against the calibration (5 typical, 8 strong professional team, 10 exemplary), and with two products side by side, not against each other. Disagreements, appendix and symmetry rules stay.

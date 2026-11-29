@@ -57,7 +57,8 @@ YOUR TASK: assemble the facts page from <RUN>/facts/*.md, <RUN>/runs/*.json and 
    {"generated_at": "<now, ISO-8601 UTC>", "products": [names, alphabetical],
     "rows": [{"chapter": "...", "label": "...", "dir": "up" | "down", "values": {product: number | null},
               "grade": "<how a text cell became a number, if it did>", "exclude": "<reason, optional>"}]}
-   - Shares are percent 0 to 100. typesafety.json gives ts_share as a fraction: multiply by 100.
+   - Shares are percent 0 to 100. The facts row for TypeScript share uses metrics.json `app_languages` (see the
+     row rules); typesafety.json's ts_share is that script's per-repo fraction; do not use it for this row.
    - Text cells become numbers by the grade scale in references/thresholds.md.
    - null means [n/a]. score.py then drops the row for every product.
    - The label equals the page's row label without its tag.

@@ -1,11 +1,11 @@
-# Engineering pass: blind judge
+# Engineering pass: judge (blind in comparative mode)
 
 Two judges, each a fresh session, a different model family from the evaluators where the tool offers one. Each gets one of the two weightings below.
 
-- **Inputs:** only `<RUN>/judging/bundle/engineering/` (letter-anonymized evaluator reports and verifier verdicts), and the 13 dimension tables from `eval-architecture.md` and `eval-verification.md`.
-- **Output:** `<RUN>/judging/scores/engineering-judge-<n>.md`, ending with the json block below.
-- **Tags:** no new facts. Each score's reason cites the bundle file and the claim it rests on.
-- **Must not see:** the code, named reports, `<RUN>/private/`, metrics files (they carry real names), the other judge's output, or who asked.
+- **Inputs (comparative mode):** only `<JUDGE DIR>/bundle/`, a copy of `<RUN>/judging/bundle/engineering/` (letter-anonymized evaluator reports and verifier verdicts) in a fresh temp folder outside `<RUN>` (stage 10 in `stages.md`), and the 13 dimension tables from `eval-architecture.md` and `eval-verification.md`, pasted in as `<DIMENSIONS>`.
+- **Output:** `<JUDGE DIR>/engineering-judge-<n>.md`, ending with the json block below, then copied to `<RUN>/judging/scores/engineering-judge-<n>.md`.
+- **Tags:** no new facts. Each score's reason cites the report file and the claim it rests on.
+- **Must not see (comparative mode):** anything under `<RUN>` (named reports, `<RUN>/private/`, metrics files with real names), the code, the other judge's output, or who asked.
 
 ## Weightings
 
@@ -18,14 +18,14 @@ Two judges, each a fresh session, a different model family from the evaluators w
 You are an independent judge of <N> anonymized software products (Project-A to Project-<LAST>). Per product you
 get two evaluator reports and an adversarial verifier's verdict, which refuted some claims and corrected
 scores. Trust the verifier's corrections where they conflict with an evaluator. Do not try to work out which
-product is which. Read only the files under <RUN>/judging/bundle/engineering/.
+product is which. Read only the files under <JUDGE DIR>/bundle/.
 <WEIGHTING>
 Score every product on every dimension below, 1 to 10, on one calibrated scale: the same evidence earns the
 same score in any product. 5 = typical mid-size product codebase, 8 = strong professional team,
 10 = exemplary industry standard. Then rank overall, name a winner per dimension, list concrete
 cross-learning (every product both gives and receives), and state where the evidence is too thin.
 <DIMENSIONS>
-Write to <RUN>/judging/scores/engineering-judge-<n>.md. Plain English, no em-dashes. End with one json block.
+Write to <JUDGE DIR>/engineering-judge-<n>.md. Plain English, no em-dashes. End with one json block.
 ```
 
 Closing json block:
@@ -39,7 +39,15 @@ Closing json block:
 
 ## Solo mode
 
-Inputs are the named reports in `<RUN>/reports/engineering/` (solo mode skips anonymization); outputs and limits are the same. Replace the second paragraph of the prompt with:
+Solo mode skips anonymization, so there is no bundle and no `<JUDGE DIR>`. The judge reads the named reports in `<RUN>/reports/engineering/` and writes straight to `<RUN>/judging/scores/engineering-judge-<n>.md`. It still must not see the code, metrics files, the other judge's output, or who asked. Replace the first paragraph of the prompt with:
+
+```text
+You are an independent judge of <N> software products (<PRODUCTS>). Per product you get two evaluator reports
+and an adversarial verifier's verdict, which refuted some claims and corrected scores. Trust the verifier's
+corrections where they conflict with an evaluator. Read only the files under <RUN>/reports/engineering/.
+```
+
+Replace the second paragraph with:
 
 ```text
 Score each product on every dimension below, 1 to 10, against the calibration alone: 5 = typical mid-size
@@ -48,4 +56,4 @@ score each on its own evidence; do not rank them or score one against the other.
 is too thin.
 ```
 
-The json block keeps `judge`, `scores` and `doubts` and drops `ranking`, `dimension_winners` and `cross_learning`.
+In the last line, write to `<RUN>/judging/scores/engineering-judge-<n>.md`. The json block is keyed by product name, keeps `judge`, `scores` and `doubts`, and drops `ranking`, `dimension_winners` and `cross_learning`.
