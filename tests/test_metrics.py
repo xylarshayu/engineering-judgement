@@ -16,6 +16,7 @@ sys.path.insert(0, SCRIPTS)
 
 import manifest  # noqa: E402
 import metrics  # noqa: E402
+import typesafety  # noqa: E402
 
 FORBIDDEN = {"author", "authors", "contributors", "committer"}
 
@@ -82,7 +83,6 @@ class MetricsTest(unittest.TestCase):
         self.assertEqual(r["languages"], {".ts": 12})
         self.assertEqual(r["app_languages"], {".ts": 5})
         self.assertEqual((r["ci"]["github_workflows"], r["ci"]["other_ci_files"]), (1, 0))
-        self.assertEqual(r["infra"], {"dockerfiles": 1, "install_in_dockerfile": 0, "run_as_non_root": False})
 
     def test_ts_signals(self):
         r = self.repo("tallyhub", "app")
@@ -154,8 +154,55 @@ class MetricsTest(unittest.TestCase):
         self.assertEqual(r["signals_per_1000"]["commented_code"], 0)
 
     def test_similar_names_classify_as_app(self):
-        r = self.analyze_files({"src/testing-utils.ts": "export const a = 1;\n", "latest.ts": "export const b = 2;\n"})
-        self.assertEqual((r["loc"]["app"], r["loc"]["test"], r["files_app"]), (2, 0, 2))
+        r = self.analyze_files({"src/testing-utils.ts": "export const a = 1;\n", "latest.ts": "export const b = 2;\n",
+                                "src/Latest.cs": "class Latest {}\n", "src/Contests.cs": "class Contests {}\n"})
+        self.assertEqual((r["loc"]["app"], r["loc"]["test"], r["files_app"]), (4, 0, 4))
+
+    def test_go_test_files(self):
+        r = self.analyze_files({"pkg/ledger/ledger.go": "package ledger\n",
+                                "pkg/ledger/ledger_test.go": "package ledger\n"})
+        self.assertEqual((r["loc"]["app"], r["loc"]["test"], r["tests"]["test_files"]), (1, 1, 1))
+
+    def test_dotnet_test_files(self):
+        r = self.analyze_files({"src/Billing/Invoice.cs": "class Invoice {}\n",
+                                "src/Billing/InvoiceTests.cs": "class InvoiceTests {}\n",
+                                "src/Billing/LedgerTest.cs": "class LedgerTest {}\n"})
+        self.assertEqual((r["loc"]["app"], r["tests"]["test_files"]), (1, 2))
+
+    def test_dotnet_test_project_folder(self):
+        r = self.analyze_files({"src/Billing/Invoice.cs": "class Invoice {}\n",
+                                "src/Billing.Tests/Helpers.cs": "class Helpers {}\n",
+                                "src/Billing.Test/Fakes.cs": "class Fakes {}\n"})
+        self.assertEqual((r["loc"]["app"], r["tests"]["test_files"]), (1, 2))
+
+    def test_ruby_spec_files(self):
+        r = self.analyze_files({"app/models/user.rb": "# a comment\nclass User\nend\n",
+                                "app/models/user_spec.rb": "describe User do\nend\n"})
+        self.assertEqual((r["loc"]["app"], r["loc"]["test"], r["tests"]["test_files"]), (2, 2, 1))
+
+    def test_other_languages_count_as_code(self):
+        for ext in (".rb", ".rs", ".php", ".swift", ".scala", ".c", ".cc", ".cpp", ".h", ".hpp"):
+            with self.subTest(ext=ext):
+                r = self.analyze_files({f"src/main{ext}": "x = 1;\n"})
+                self.assertEqual((r["loc"]["app"], r["languages"]), (1, {ext: 1}))
+                self.assertNotIn("loc: no counted code", r["notes"])
+
+    def test_no_counted_code_note(self):
+        r = self.analyze_files({"chart/values.yaml": "replicas: 2\n", "main.tf": "resource \"x\" \"y\" {}\n"})
+        self.assertEqual(r["languages"], {})
+        self.assertIn("loc: no counted code", r["notes"])
+        self.assertIn("loc: no counted code", self.repo("ledgerly", "empty")["notes"])
+        self.assertNotIn("loc: no counted code", self.repo("ledgerly", "api")["notes"])
+
+    def test_dangling_symlink_is_skipped(self):
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "a.ts"), "w") as f:
+                f.write("export const a: any = 1;\n")
+            os.symlink(os.path.join(d, "missing.ts"), os.path.join(d, "b.ts"))
+            r = metrics.analyze_repo(d)
+            t = typesafety.analyze_ts(d)
+        self.assertEqual(r["loc"]["app"], 1)
+        self.assertEqual(t["counts"]["any_annotation"], 1)
 
     def test_gh_failures_do_not_abort(self):
         for effect in (FileNotFoundError("gh"), None):

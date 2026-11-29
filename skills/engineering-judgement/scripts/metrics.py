@@ -12,14 +12,16 @@ from manifest import git, is_repo
 
 SKIP_DIRS = {"node_modules", ".git", "dist", "build", "coverage", ".next", "out", ".turbo", ".cache",
              "vendor", ".venv", "__pycache__"}
-CODE_EXT = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".py", ".java", ".kt", ".cs", ".go", ".vue", ".groovy"}
+CODE_EXT = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".py", ".java", ".kt", ".cs", ".go", ".vue", ".groovy",
+            ".rb", ".rs", ".php", ".swift", ".scala", ".c", ".cc", ".cpp", ".h", ".hpp"}
+HASH_EXT = {".py", ".rb"}
 JS_EXT = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"}
 COUNTED_EXT = JS_EXT | {".py"}
 STYLE_EXT = {".css", ".scss", ".sass", ".less"}
 MARKUP_EXT = {".html"}
 
 TEST_RE = re.compile(r"(\.spec\.|\.test\.|(^|/)(__tests__|tests?|e2e|cypress|playwright|integration-tests?)/"
-                     r"|(^|/)test_[^/]*\.py$|_test\.py$)", re.I)
+                     r"|(^|/)test_[^/]*\.py$|_test\.py$|_test\.go$|_spec\.rb$|(?-i:Tests?\.cs$|\.Tests?/))", re.I)
 E2E_RE = re.compile(r"(^|/)(e2e|cypress|playwright)(/|\.|-)|\.e2e[-.]|\.cy\.", re.I)
 GEN_RE = re.compile(r"(\.min\.js$|\.d\.ts$|\.generated\.|(^|/)generated/|\.map$|(^|/)migrations?/)", re.I)
 CONFIG_RE = re.compile(r"(^|/)(scripts?|config|tools?)/|\.config\.(js|ts|mjs|cjs)$|(^|/)(seed|seeds|seeders)/", re.I)
@@ -36,8 +38,6 @@ JS_CASE = re.compile(r"(?<![\w.])(it|test)(\.(only|each))*(\([^)]*\))?\s*\(\s*['
 JS_ASSERT = re.compile(r"(?<![\w.])expect\(")
 PY_CASE = re.compile(r"^\s*(async\s+)?def test_", re.M)
 PY_ASSERT = re.compile(r"^\s*assert\b|\bself\.assert\w*\(", re.M)
-DOCKER_INSTALL = re.compile(r"^\s*RUN\b.*\b(npm|yarn|pnpm|pip3?|apt-get|apk|gem)\s+(install|add|i)\b", re.I | re.M)
-DOCKER_USER = re.compile(r"^\s*USER\s+(\S+)", re.I | re.M)
 OTHER_CI = re.compile(r"^(jenkinsfile.*|\.gitlab-ci\.ya?ml|azure-pipelines\.ya?ml|bitbucket-pipelines\.ya?ml)$", re.I)
 
 
@@ -45,12 +45,14 @@ def walk(repo):
     for dp, dns, fns in os.walk(repo):
         dns[:] = sorted(d for d in dns if d not in SKIP_DIRS and (not d.startswith(".") or d == ".github"))
         for f in sorted(fns):
-            yield os.path.join(dp, f)
+            p = os.path.join(dp, f)
+            if os.path.exists(p):  # False for a dangling symlink
+                yield p
 
 
 def code_lines(lines, ext):
     kept, in_block = [], False
-    hash_comments, slash_comments = ext == ".py", ext in CODE_EXT - {".py"} | STYLE_EXT
+    hash_comments, slash_comments = ext in HASH_EXT, ext in CODE_EXT - HASH_EXT | STYLE_EXT
     for line in lines:
         s = line.strip()
         if not s:
@@ -87,11 +89,6 @@ def test_kind(rel, text):
     return "integration" if INTEGRATION_RE.search(rel + text[:3000]) else "unit"
 
 
-def scan_dockerfile(text):
-    users = DOCKER_USER.findall(text)
-    return bool(DOCKER_INSTALL.search(text)), bool(users) and users[-1].split(":")[0] not in ("root", "0")
-
-
 def gh_runs(slug):
     try:
         r = subprocess.run(["gh", "run", "list", "-R", slug, "--limit", "20", "--json", "conclusion,event,headBranch"],
@@ -115,7 +112,7 @@ def analyze_repo(path, gh_slug=None):
     langs, app_langs, kinds = Counter(), Counter(), Counter()
     files_app = files_over_500 = test_files = test_cases = assertions = 0
     js_app_text, js_app_loc = [], 0
-    workflows = other_ci = dockerfiles = installs = nonroot = 0
+    workflows = other_ci = 0
     for p in walk(path):
         rel = os.path.relpath(p, path).replace(os.sep, "/")
         base, ext = os.path.basename(p), os.path.splitext(p)[1].lower()
@@ -123,10 +120,6 @@ def analyze_repo(path, gh_slug=None):
             workflows += 1
         if OTHER_CI.match(base):
             other_ci += 1
-        if base.lower().startswith("dockerfile") or ext == ".dockerfile":
-            with open(p, errors="ignore") as f:
-                installed, user = scan_dockerfile(f.read())
-            dockerfiles, installs, nonroot = dockerfiles + 1, installs + installed, nonroot + user
         if ext not in CODE_EXT | STYLE_EXT | MARKUP_EXT:
             continue
         with open(p, errors="ignore") as f:
@@ -160,7 +153,7 @@ def analyze_repo(path, gh_slug=None):
                 test_cases += len(PY_CASE.findall(body))
                 assertions += len(PY_ASSERT.findall(body))
 
-    notes = []
+    notes = [] if langs else ["loc: no counted code"]
     tests = {"test_files": test_files, "test_cases": test_cases, "assertions": assertions,
              "kinds": {k: kinds.get(k, 0) for k in ("unit", "integration", "e2e")}}
     other = {e: n for e, n in app_langs.items() if e not in COUNTED_EXT}
@@ -188,8 +181,6 @@ def analyze_repo(path, gh_slug=None):
         "loc": loc, "languages": dict(sorted(langs.items())),
         "app_languages": dict(sorted(app_langs.items())), "files_app": files_app, "files_over_500": files_over_500,
         "tests": tests, "signals_per_1000": signals, "signals_reason": signals_reason, "ci": ci,
-        "infra": {"dockerfiles": dockerfiles, "install_in_dockerfile": installs,
-                  "run_as_non_root": (nonroot == dockerfiles) if dockerfiles else None},
         "churn_90d_top": top, "notes": notes,
     }
 
