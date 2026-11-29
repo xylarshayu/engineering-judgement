@@ -44,7 +44,7 @@ const RUN = A.run
 const SKILL = A.skill
 const BASE = {
   RUN, ROOT: A.root, SKILL, N: String(N), PRODUCTS: A.products.map((p) => p.name).join(', '),
-  SECONDS: String(A.timeout_seconds || 900), 'INSTALL APPROVED: yes | no': A.install ? 'yes' : 'no',
+  SECONDS: String(A.timeout_seconds || 900), 'INSTALL: approved | not approved': A.install ? 'approved' : 'not approved',
 }
 const DONE = {
   ok: { type: 'boolean' },
@@ -133,8 +133,8 @@ function blindJudge(pass, n, dir) {
     N: String(N), LAST: String.fromCharCode(64 + N), 'JUDGE DIR': dir, n: String(n),
     WEIGHTING: weighting, DIMENSIONS: dims,
   })
-  const json = block(P['judge-engineering'], 'Closing json block:', 'json').split('engineering-<n>').join(id)
-  const sent = `${text}\n\nClosing json block, with one key per dimension above:\n${json}`
+  const json = block(P[stem], 'Closing json block:', 'json').split('engineering-<n>').join(id)
+  const sent = `${text}\n\nClosing json block:\n${json}`
   const prompt = [
     `Before anything else, save the text between the two PROMPT lines, exactly, to ${dir}/prompt.md.`,
     'Then do what it says. Return ok true when your output file is written, or ok false with the problem.',
@@ -204,7 +204,7 @@ function applyFindings(page, findings, label, phase) {
     'correct, sourced claim that favours a product stays. Under "## Dispositions" in the findings file, record',
     'each finding as applied, or rejected with a reason. Then check that each applied fix landed.',
     `Edit only the page, the Dispositions section and the files named here. ${after}`,
-    'Return substantial_rewrite true if you rewrote a large part of the page rather than fixing lines.',
+    'Return substantial_rewrite true if you changed a number, a score, a rank, or the direction of a claim.',
   ].join('\n'), { label, phase, model: M.producer, extra: { substantial_rewrite: { type: 'boolean' } } })
 }
 

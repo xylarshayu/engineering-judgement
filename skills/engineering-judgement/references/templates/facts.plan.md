@@ -13,7 +13,7 @@ Each row label ends with the kind of fact it holds. A cell whose source differs 
 
 | Tag | Kind of fact | Where it comes from |
 |---|---|---|
-| [script] | A count or ratio from a script | `metrics.py` and `typesafety.py`, output in `metrics/` |
+| [script] | A count or ratio from a script | `metrics.py` and `typesafety.py`, output in `metrics/`; `manifest.py`, output in `MANIFEST.tsv` |
 | [ran] | The result of a command that was run | `runs/*.json`, one file per repo |
 | [read] | Presence, absence or configuration at a cited file and line | The cited file, at the commit read |
 | [inferred] | Derived from other facts | The facts it rests on, named in the cell |
@@ -27,7 +27,7 @@ Each row label also starts with a mark for which way is better. Hover over it fo
 | ↓ | Lower, or no, is better |
 | ◦ | Neutral: context, or a count that grows with product size |
 
-**A bold cell is the best value in a row that the score in chapter 9 uses; tied best values are all bold.** In solo mode, a bold cell meets the row's bar. Neutral rows and raw counts are never bold. `scripts/score.py` sets the bold, not the author.
+**A bold cell is the best value in a row that the score in chapter 9 uses, counts included; tied best values are all bold.** In solo mode, a bold cell meets the row's bar. Neutral rows are never bold. `scripts/score.py` sets the bold, not the author.
 
 <!-- chapter: 2. Scope -->
 
@@ -36,8 +36,8 @@ Each row label also starts with a mark for which way is better. Hover over it fo
 | Per product | `<PRODUCT 1>` | `<PRODUCT 2>` | `<PRODUCT 3>` |
 |---|---|---|---|
 | <span title="neutral, context only">◦</span> Repos [script] | `<value>` | `<value>` | `<value>` |
-| <span title="neutral, context only">◦</span> Branch read [script] | `<value>` | `<value>` | `<value>` |
-| <span title="neutral, context only">◦</span> Commit dates read [script] | `<value>` | `<value>` | `<value>` |
+| <span title="neutral, context only">◦</span> Branch read, from `MANIFEST.tsv` [script] | `<value>` | `<value>` | `<value>` |
+| <span title="neutral, context only">◦</span> Commit dates read, from `MANIFEST.tsv` [script] | `<value>` | `<value>` | `<value>` |
 | <span title="neutral, context only">◦</span> Main stack [read] | `<value>` | `<value>` | `<value>` |
 
 <!-- collapsible: Every repo: branch and commit -->
@@ -77,11 +77,11 @@ Each row label also starts with a mark for which way is better. Hover over it fo
 | <span title="neutral, context only">◦</span> Runtime validation libraries [script] | `<value>` | `<value>` | `<value>` |
 | <span title="higher is better">↑</span> Typed contract shared by frontend and backend [read] | `<value>` | `<value>` | `<value>` |
 
-`<For a stack with no counter: [n/a: no counter for <language>] in that product's cells, and one line saying the rows are dropped from the score for every product.>`
+`<For a product with no TS or JS code: [n/a: no TS/JS code] in that product's cells, and one line saying the rows are dropped from the score for every product.>`
 
 <!-- chapter: 5. Tests that were run -->
 
-Every suite was run one-shot with `CI=true` and a hard timeout, by each repo's own command. What it took to run them is a fact about the product, recorded below.
+`<Which declared commands ran, one-shot with CI=true and a hard timeout, by each repo's own command; or that no suite ran, and why. Which repos declare no command.>` What it took to run them is a fact about the product, recorded below.
 
 | Per product | `<PRODUCT 1>` | `<PRODUCT 2>` | `<PRODUCT 3>` |
 |---|---|---|---|
@@ -159,7 +159,7 @@ This chapter turns the rows above into one number per product by a fixed rule. N
 
 **The rule.**
 
-- **Rows used:** every ↑ or ↓ row with a value for every product. Rows with a gap, rows where every product ties, and rows that cannot use one rule for every product are left out and listed below.
+- **Rows used:** every ↑ or ↓ row with a value for every product. Rows with a gap, rows where every product ties (comparative only), and rows that cannot use one rule for every product are left out and listed below.
 - **Comparative (3 or more products):** a product gets 1 point for each product it beats on a row and 0.5 for each tie. A chapter's score is the mean of its rows' points, times 10 divided by one less than the number of products, so 0 to 10.
 - **Solo (1 or 2 products):** a row scores 1 if it meets its bar, 0.5 if it reaches the partial bar, 0 otherwise; bars are in `references/thresholds.md`. A chapter's score is the mean times 10.
 - **Overall:** the mean of the chapter scores, so a chapter with many rows does not outweigh one with few.
@@ -180,7 +180,7 @@ Every number on this page answers a narrow question. Read a row together with it
 |---|---|---|---|
 | App code (lines) | The denominator for every rate | How much code there is to maintain | Features delivered; copied or generated code inflates it |
 | Test lines per app line | How much has been invested in tests | Broad test effort | Test quality; fixtures and copied tests inflate it |
-| Assertions per test case | How much each test checks | A value near 1 can point to call-only tests | That more is better, so the row is neutral |
+| Assertions per test case | How much each test checks | A value near 0 can point to call-only tests, which assert nothing | That more is better, so the row is neutral |
 | Debug output and commented-out code | Noise, possible data exposure, dead code that misleads | Review removes them | Risk; a little is harmless |
 | Large files | Harder to review and change | Where module structure lags | Whether a file is cohesive; generated files are fine large |
 | Type escapes (`any`, casts, `!`, ignores) | Each one turns off checking at that point | The type system is trusted, not bypassed | Whether untrusted input is validated at runtime |

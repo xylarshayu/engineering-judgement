@@ -3,7 +3,7 @@ title: Engineering health of <PRODUCTS>
 objective: How <PRODUCTS> do on design, code, tests, delivery and security, judged from evidence and independently checked, with stated limits.
 ---
 
-`<PRODUCTS>`, each read on `<DATE>` at the branches listed on the methodology page. The evaluation looks at the code and its systems only, never at people. Products are listed alphabetically.
+`<PRODUCTS>`, each read on `<DATE>` at the branches listed on the methodology page. The evaluation looks at the code and its systems only, never at people. The scorecard keeps the order `scorecard.py` writes (highest combined score first); every other table lists products alphabetically.
 
 It ran in two passes over the same code. The **design pass** asks how well each product solves its hardest problems, whether its complexity is earned, how disciplined its contracts and types are, and how much debt it carries. The **engineering-system pass** asks what its tests prove, whether CI gates merges, how robust, secure and operable it is, and how easy it is to join.
 
@@ -13,7 +13,7 @@ Chapters are marked by priority:
 - **P1**: read before you act on a product (chapters 2, 5 to 8, and 10 to 12).
 - **P2**: how the evaluation was done and where it can be wrong (chapters 13 and 14).
 
-`<Solo mode: one or two products, each read against the calibration (5 typical, 8 strong professional team, 10 exemplary), not against each other. Remove chapter 11 and every rank. Judges read the named reports, so chapter 13 says so and drops the hiding-names limit.>`
+`<Solo mode: one or two products, each read against the calibration (5 typical, 8 strong professional team, 10 exemplary), not against each other. Remove chapter 11 and every rank, renumber chapters 12 to 14, and update the priority lists. Judges read the named reports, so chapter 13 says so and drops the hiding-names limit.>`
 
 <!-- chapter: 1. The result (P0) -->
 
@@ -99,6 +99,21 @@ Treat every score as plus or minus 1. A gap of more than about a point is real; 
 
 `<Structure and boundaries per product; the debt items that charge the most interest, with fix size S, M or L.>`
 
+**The other dimensions.** The evidence for each dimension no other chapter covers.
+
+| Dimension | `<PRODUCT 1>` | `<PRODUCT 2>` | `<PRODUCT 3>` |
+|---|---|---|---|
+| Codebase maturity | `<evidence, from which report>` | `<evidence>` | `<evidence>` |
+| Organization coherence | `<evidence>` | `<evidence>` | `<evidence>` |
+| Code cleanliness | `<evidence>` | `<evidence>` | `<evidence>` |
+| Architecture fit | `<evidence>` | `<evidence>` | `<evidence>` |
+| Runtime robustness | `<evidence>` | `<evidence>` | `<evidence>` |
+| Modernity | `<evidence>` | `<evidence>` | `<evidence>` |
+| Operability and observability | `<evidence>` | `<evidence>` | `<evidence>` |
+| Docs and onboarding | `<evidence>` | `<evidence>` | `<evidence>` |
+| Implementation quality | `<evidence>` | `<evidence>` | `<evidence>` |
+| Problem-solving novelty | `<evidence>` | `<evidence>` | `<evidence>` |
+
 <!-- chapter: 7. Tests: what a green run proves (P1) -->
 
 `<What the suites prove, from the test classification (real, call-only, padding, dead) and the runs; critical flows with no meaningful test; cost to run. Volume is not value.>`
@@ -167,6 +182,7 @@ flowchart LR
 - `<Products at different ages or stages; scores describe the code at the snapshot, not its direction.>`
 - `<Comparative: where hiding names was imperfect. Solo: remove this line.>`
 - `<Model limits: one family, or two.>`
+- The facts score and these scores can diverge sharply. The facts score counts checkable rows (by rank, or against fixed bars in solo mode); these scores are judged against the calibration from what the code does.
 
 <!-- collapsible: Appendix: source matrices for every cell -->
 

@@ -23,4 +23,4 @@ A run may change this file only before `init-rules` is run, and must say so on t
 
 ## What the stamp proves
 
-The last line of the copy in the run folder is `fixed-before-scores: <time>`. `init-rules` writes it, and refuses to run if any score file already exists or if the copy already exists. So the stamp shows the rule was set before scoring began and was not stamped again afterwards.
+The last line of the copy in the run folder is the `fixed-before-scores` stamp with its UTC time. `init-rules` writes it, and refuses to run if any score file already exists or if the copy already exists. So the stamp shows the rule was set before scoring began and was not stamped again afterwards.

@@ -11,7 +11,7 @@ Once, after every judge, fresh session, the evaluators' model family. It writes 
 
 ```text
 <SHARED RULES>
-YOU ARE THE SYNTHESIZER. Write the Engineering Health page for the <N> products.
+YOU ARE THE SYNTHESIZER. Write the Engineering Health page for every product in <RUN>/MANIFEST.tsv.
 1. Write <RUN>/scoring/matrices.json, mapping judge letters back to names with <RUN>/private/alias-map.json
    (comparative mode):
    {"generated_at": "<now, ISO-8601 UTC>",

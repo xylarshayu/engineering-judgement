@@ -26,11 +26,11 @@ Check:
 1. Inventory per repo: test frameworks and kinds, coverage thresholds, lint, typecheck and format gates,
    pre-commit hooks, every CI definition (all CI systems, not only one host), what each job runs and whether
    it blocks a merge. Read real CI outcomes on the branch read with read-only API calls.
-2. Start from <RUN>/runs/*.json. Rerun a suite only to check a result that looks off, by the same command,
-   and record any new run in the same file.
-3. Honesty: read at least 15 tests across repos and test kinds. Classify each as real, call-only, padding or
-   dead. Look for assertions that check nothing, mocks hiding the system under test, snapshot abuse and
-   copy-paste. Count weak-test patterns with evidence. Volume is not value.
+2. Start from <RUN>/runs/<PRODUCT>--*.json. Rerun a suite only to check a result that looks off, by the same
+   command and within the shared rules' install line, and record any new run in the same file.
+3. Honesty: read at least 15 tests across repos and test kinds, or every one if fewer. Classify each as real,
+   call-only, padding or dead. Look for assertions that check nothing, mocks hiding the system under test,
+   snapshot abuse and copy-paste. Count weak-test patterns with evidence. Volume is not value.
 4. Name the critical flows with no meaningful test.
 5. Treat cost to run as evidence: a suite that needs undocumented setup or does not finish is a finding.
 Score each dimension 1 to 10 with a rationale grounded in evidence:
@@ -38,10 +38,15 @@ Score each dimension 1 to 10 with a rationale grounded in evidence:
 Write the report to <RUN>/reports/engineering/<PRODUCT>--verify.md.
 ```
 
-Closing json block: the same keys as the architecture evaluator, plus:
+Closing json block:
 
 ```json
-{"test_runs": [{"repo": "...", "command": "...", "outcome": "passed | failed | timed out | not run",
+{"product": "<PRODUCT>", "mission": "...", "architecture_summary": "...",
+ "scores": {"<each key in the Dimensions table>": {"score": 0, "rationale": "..."}},
+ "findings": [{"kind": "strength | weakness | risk | naive | slop", "title": "...", "detail": "...",
+               "evidence": ["path:line"], "severity": "high | medium | low", "tag": "read | ran | script | inferred"}],
+ "single_best": "...", "single_worst": "...", "lacks": ["..."], "metric_corrections": ["..."],
+ "test_runs": [{"repo": "...", "command": "...", "outcome": "passed | failed | timed out | not run",
                 "passed": 0, "failed": 0, "skipped": 0, "seconds": 0, "notes": "..."}],
  "test_classes": {"real": 0, "call_only": 0, "padding": 0, "dead": 0}}
 ```

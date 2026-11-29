@@ -50,6 +50,6 @@ Closing json block:
  "hardest_problems": [{"problem": "...", "rating": "naive | competent | sophisticated | exemplary", "evidence": ["path:line"]}],
  "subsystems": [{"name": "...", "class": "right_sized | over_engineered | under_engineered | compensatory | slop", "evidence": ["..."]}],
  "debt": [{"item": "...", "interest": "...", "fix_size": "S | M | L"}],
- "scores": {"<dimension key>": {"score": 0, "rationale": "..."}},
+ "scores": {"<each key in the Dimensions table>": {"score": 0, "rationale": "..."}},
  "single_best": "...", "single_worst": "..."}
 ```

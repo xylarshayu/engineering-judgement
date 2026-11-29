@@ -6,14 +6,15 @@ Two parts. Part 1 runs once per product, each in a fresh session. Part 2 runs on
 - **Outputs:** Part 1: `<RUN>/runs/<PRODUCT>--<repo>.json` per repo and `<RUN>/facts/<PRODUCT>.md`. Part 2: `<RUN>/scoring/rows.json`, `<RUN>/pages/facts/plan.md`, `<RUN>/scoring/score.json`, `<RUN>/scoring/score.md`.
 - **Tags:** every cell is tagged, by its row label's tag or, where its source differs, by its own: `[script]`, `[ran]`, `[read]`, `[inferred]`, or `[n/a: <reason>]` for a gap. "not checked" is never written.
 - **Must not see:** evaluator, verifier or judge reports, any judged score, or who asked for the evaluation.
+- **Filling:** append the "Row rules" section verbatim to both parts' prompts, and in solo mode the "Solo mode" section to Part 2.
 
 ## Part 1 prompt (per product)
 
 ```text
 <SHARED RULES>
 YOUR TASK: collect the facts rows for product "<PRODUCT>" (repos: <REPOS>) at <ROOT>/<PRODUCT>/.
-Installing dependencies is <INSTALL APPROVED: yes | no>. If no, run only what needs no install and record
-the rest as [n/a: dependencies not installed by the run owner's choice].
+If installing dependencies is not approved (shared rules), record what needs an install as
+[n/a: dependencies not installed for this run].
 
 For each repo:
 1. Find the repo's own test, lint, typecheck, format and coverage commands: the ones its CI runs, else its
@@ -73,7 +74,10 @@ YOUR TASK: assemble the facts page from <RUN>/facts/*.md, <RUN>/runs/*.json and 
 
 ## Row rules
 
-Per-repo rates combine into one product value weighted by the repo's denominator lines (`loc.app` for code habits, `ts_lines` for type safety). Grades follow the scales in `thresholds.md`. Metrics keys are under `repos.<product>.<repo>` unless they start with `totals`.
+Per-repo rates combine into one product value weighted by the repo's denominator lines: JS and TS app lines (the JS and TS entries of `app_languages`, the denominator `metrics.py` uses) for the `signals_per_1000` rows, `ts_lines` for type safety. Grades follow the scales in `thresholds.md`. Metrics keys are under `repos.<product>.<repo>` unless they start with `totals`.
+
+- A count of things (Dockerfiles, workflows) is 0 when the thing is absent. A rate or quality row about a thing that does not exist is `[n/a: no <thing>]`.
+- For a product with no TS or JS code, the four `signals_per_1000` rows and every type-safety row are `[n/a: no TS/JS code]`. The other rows apply to any language; a null metric keeps the reason `metrics.json` gives.
 
 | Chapter | Row | Dir | Tag | Rule |
 |---|---|---|---|---|

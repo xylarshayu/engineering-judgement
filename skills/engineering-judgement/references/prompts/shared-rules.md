@@ -2,21 +2,24 @@
 
 Paste this block, filled in, at the top of every prompt that reads code: facts collector, evaluators, verifiers, synthesis and integrity critic. Judges and source checkers get their own rules in their files.
 
-- **Fill in:** `<N>` (number of products), `<ROOT>`, `<RUN>`, `<METRIC CAVEATS>` (from `<RUN>/metrics/caveats.md`).
+- **Fill in:** `<N>` (number of products), `<ROOT>`, `<RUN>`, `<METRIC CAVEATS>` (from `<RUN>/metrics/caveats.md`), `<INSTALL: approved | not approved>` (the user's answer to the install question).
 - **Never add:** who asked for the evaluation, or which product, if any, the requester works on (property 10).
 
 ```text
 CONTEXT
-<N> software products are cloned side by side under <ROOT>/<product>/<repo>, each repo at the branch and commit
+Products in this run: <N>. Each is cloned under <ROOT>/<product>/<repo>, each repo at the branch and commit
 in <RUN>/MANIFEST.tsv. Every product was read by the same branch rule.
 Deterministic counts: <RUN>/metrics/metrics.json, <RUN>/metrics/metrics-summary.md, <RUN>/metrics/typesafety.json.
 Recorded command runs: <RUN>/runs/*.json.
+Installing dependencies: <INSTALL: approved | not approved>. If not approved, install nothing and run only
+what needs no install.
 Metric caveats to account for, not repeat blindly: <METRIC CAVEATS>
 
 HARD RULES
 - Judge code and engineering systems only. Be blind to people: do not mention, count or reason about
   contributors, authors, reviewers, team size, who wrote what, or whether AI tools were used. Assume equal
-  teams. File-level churn (git log --format= --name-only) is allowed; author data is not.
+  teams. File-level churn (git log --format= --name-only) is allowed; author data is not. The evaluating
+  tool's own name and source link are not a person reference.
 - Read-only on targets: no edits to tracked files, no commits, pushes, pull requests or writes to the code
   host. Read-only API calls are fine. Where your task allows running commands: run them one-shot with CI=true
   and a hard timeout (for example `timeout 900`), never a watch mode. Do not fix anything to make it pass.
@@ -31,5 +34,5 @@ HARD RULES
   10 = exemplary industry standard.
 - Plain English, no em-dashes.
 - Write the full report as markdown to the path given. End it with the one fenced json block your task asks
-  for, and nothing after it.
+  for, if any, and nothing after it.
 ```

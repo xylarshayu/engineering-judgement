@@ -2,7 +2,7 @@
 
 One per product, fresh session, in parallel with the verification evaluator.
 
-- **Inputs:** shared rules, the code under `<ROOT>/<PRODUCT>/`, `<RUN>/metrics/*`, `<RUN>/runs/*.json`.
+- **Inputs:** shared rules, the code under `<ROOT>/<PRODUCT>/`, `<RUN>/metrics/*`, `<RUN>/runs/<PRODUCT>--*.json`.
 - **Output:** `<RUN>/reports/engineering/<PRODUCT>--arch.md`, ending with the json block below.
 - **Tags:** every claim `[read]`, `[ran]`, `[script]` or `[inferred]`, with its evidence.
 - **Must not see:** other products' reports, the verification evaluator's report, any judge output, the facts page, or who asked.
@@ -29,7 +29,8 @@ YOUR TASK: deep evaluation of product "<PRODUCT>" (repos: <REPOS>) at <ROOT>/<PR
 and code quality. Judge this product on absolute terms; do not compare it with any other.
 Check:
 - Infer the mission, with evidence.
-- Read at least 3 core domain flows end to end (entry, validation, domain logic, persistence, failure).
+- Read at least 3 core domain flows end to end, or every one if fewer (entry, validation, domain logic,
+  persistence, failure).
 - Module and repo boundaries; whether the product's repos share contracts or copy them.
 - Architecture against the mission: decomposition, data model, API design, state, config, deployment.
 - Runtime robustness and security posture, each with file:line examples.
@@ -45,7 +46,7 @@ Closing json block:
 
 ```json
 {"product": "<PRODUCT>", "mission": "...", "architecture_summary": "...",
- "scores": {"<dimension key>": {"score": 0, "rationale": "..."}},
+ "scores": {"<each key in the Dimensions table>": {"score": 0, "rationale": "..."}},
  "findings": [{"kind": "strength | weakness | risk | naive | slop", "title": "...", "detail": "...",
                "evidence": ["path:line"], "severity": "high | medium | low", "tag": "read | ran | script | inferred"}],
  "single_best": "...", "single_worst": "...", "lacks": ["..."], "metric_corrections": ["..."]}

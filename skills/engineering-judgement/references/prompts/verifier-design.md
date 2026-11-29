@@ -13,7 +13,8 @@ One per product, fresh session, a different model family from the evaluators whe
 <SHARED RULES>
 <DIMENSIONS>
 YOU ARE AN ADVERSARIAL VERIFIER for the design evaluation of "<PRODUCT>" at <ROOT>/<PRODUCT>/. Refute what does
-not hold up, in both directions. Check at least 15 load-bearing claims in the code, first:
+not hold up, in both directions. Check at least 15 load-bearing claims in the code, or every one if fewer,
+first:
 - the hardest-problem ratings;
 - every subsystem labelled over_engineered, compensatory or slop (demand concrete evidence that the
   complexity is unneeded or compensating);
@@ -34,7 +35,10 @@ Closing json block:
  "missed": [{"title": "...", "detail": "...", "evidence": ["..."]}],
  "reclassified": [{"subsystem": "...", "from": "...", "to": "...", "why": "..."}],
  "contradictions": [{"claim": "...", "engineering_says": "...", "code_supports": "design | engineering", "evidence": ["..."]}],
- "corrected_scores": {"<all 8 design dimension keys>": 0}, "verdict_summary": "..."}
+ "corrected_scores": {"solution_design": 0, "api_contract_discipline": 0, "type_safety": 0,
+   "structure_and_boundaries": 0, "implementation_quality": 0, "engineering_proportionality": 0,
+   "tech_debt": 0, "problem_solving_novelty": 0},
+ "verdict_summary": "..."}
 ```
 
 `corrected_scores` is the `verifier` source for this product in the design block of `scoring/matrices.json`.

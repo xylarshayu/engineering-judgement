@@ -25,7 +25,7 @@ flowchart LR
 
 **P0.** `<Mode: comparative (3 or more products, ranked) or solo (1 or 2, against stated bars and the calibration).>` Each pass has the same shape: evaluate, try to refute, judge, combine by fixed rules, then audit the written result. `<Comparative: judges read letter-anonymized reports. Solo: judges read the named reports and score against the calibration; there is no anonymizing step.>`
 
-**Which model did each job.** Every stage was a fresh session that knew only what its prompt gave it.
+**Which model did each job.** `<Every stage was a fresh session that knew only what its prompt gave it. Or: the producer stages shared one session; verifiers, judges, the integrity critic and source checkers were each a fresh session.>`
 
 | Stage | Sessions | Model | Code access |
 |---|---|---|---|
@@ -58,7 +58,7 @@ flowchart LR
 <!-- chapter: 3. Measured, not judged: the metrics (P1) -->
 
 - **Counts.** `scripts/metrics.py` counts size, tests, code habits, CI and file-level churn per repo. `scripts/typesafety.py` counts TypeScript share, casts and escape hatches per 1,000 TypeScript lines, and validation libraries. Both are read-only on the code.
-- **Runs.** Each repo's own test, lint, typecheck, format and coverage commands, one-shot with `CI=true` and a hard timeout. What it took to run them is recorded as a fact.
+- **Runs.** `<Which of each repo's own test, lint, typecheck, format and coverage commands ran, one-shot with CI=true and a hard timeout; or that none ran, and why.>` What it took to run them is recorded as a fact.
 - **Tags.** Every facts cell is tagged `[script]`, `[ran]`, `[read]` or `[inferred]`, or `[n/a: reason]` for a gap.
 - **Languages.** `<Stacks measured in full, and stacks measured on the language-independent rows only.>`
 - **Caveats.** `<Where the counts mislead for this run, from metrics/caveats.md.>`
@@ -81,7 +81,7 @@ flowchart LR
 
 <!-- chapter: 6. Fairness rules (P1) -->
 
-- **People-blind.** No stage mentioned, counted or reasoned about contributors, authorship, reviewers, team size or tools used. File churn was allowed; author data was not.
+- **People-blind.** No stage mentioned, counted or reasoned about contributors, authorship, reviewers, team size or whether AI tools were used. File churn was allowed; author data was not.
 - **No requester stake.** No stage was told who asked for the evaluation, or which product, if any, the requester works on.
 - **One rule for every product.** Same dimensions, same calibration, same branch rule and the same measurement rule per facts row. A row that could not apply equally was dropped from the score with its reason.
 - **Both directions.** Praise needs evidence as much as criticism; over-building is penalized as hard as naivety; verifiers refute in both directions.

@@ -14,9 +14,9 @@ Evaluate the engineering of one or more products and write three pages with the 
 
 ## Before you start
 
-1. **Check for `present`.** Look for `present/renderer/render.mjs` next to this skill (`<SKILL>/../present/`) or in your tool's other skills folders. If it is missing, tell the user to run `npx skills add xylarshayu/local-visual-plan --skill present` and wait. Its folder is `<PRESENT>`.
+1. **Check for `present`.** Look for `present/renderer/render.mjs` in this order: `<SKILL>/../present/`, `~/.claude/skills/present/`, `~/.agents/skills/present/`, the project's `.claude/skills/present/`. If none has it, tell the user to run `npx skills add xylarshayu/local-visual-plan --skill present` and wait. Its folder is `<PRESENT>`.
 2. **Read `references/lessons.md`.** The failures of the original run come back whenever a stage is rushed.
-3. **Warn about untrusted code.** Installing dependencies and running tests, lint or typecheck executes the target repos' own code. Recommend a container or VM for any repo the user does not trust. **Ask before installing dependencies**, and pass the answer to the facts collector.
+3. **Warn about untrusted code.** Installing dependencies and running tests, lint or typecheck executes the target repos' own code. Recommend a container or VM for any repo the user does not trust. **Ask before installing dependencies**, and fill the answer into the shared rules' install line.
 4. **Scope with the user.** Which products, which repos per product, where they are. Clone each repo to `<ROOT>/<product>/<repo>` at its most active integration branch, by one branch rule for every product.
 5. **Keep the requester out.** Never tell any stage who asked, or which product, if any, the requester works on.
 
@@ -33,7 +33,8 @@ Every run meets all eleven, each shown by an artifact: [`references/properties.m
 
 Follow [`references/stages.md`](references/stages.md): scope, fix the rules, measure, caveats, facts, engineering and design evaluation, verify, anonymize (comparative), judge, synthesize, critique, methodology page, source checks, render. It lists what each stage reads, writes and runs. Map the stages onto your tool with [`references/orchestration.md`](references/orchestration.md). Non-negotiables:
 
-- Every model stage is a fresh session that gets one filled prompt from `references/prompts/`, saved as `<RUN>/prompts/<stage>--<product or pass>.md` before it is sent.
+- Every model stage gets one filled prompt from `references/prompts/`, saved as `<RUN>/prompts/<stem>--<product or pass or n>.md` before it is sent (for example `verifier--<product>.md`, `facts-collector--part-2.md`, `judge-engineering--1.md`, `source-checker--facts-1.md`).
+- Producer stages may share one session. Verifiers, judges, the integrity critic and source checkers must each be a fresh session.
 - Checkers (verifiers, judges, integrity critic, source checkers) use a different model family from producers where your tool offers one.
 - `scorecard.py init-rules <RUN>` runs before any score or judge file exists.
 - Pages follow [`references/pages.md`](references/pages.md) and the plans in `references/templates/`; aggregation follows [`references/aggregation.md`](references/aggregation.md).
@@ -70,7 +71,7 @@ Python 3 standard library only, read-only on targets. Run from anywhere:
 
 ## Languages
 
-TypeScript and JavaScript are measured on every facts row. Other stacks are measured on the language-independent rows (size, tests run, failures, coverage, CI gating, security, containers); their type-safety and code-habit rows become `[n/a: no counter for <language>]` and drop from the score for every product. You may write your own counter for another language, provided it states its method, tags its output `[script]`, applies one rule to every product, and is saved in `<RUN>/scripts/` so the count can be reproduced. Contributions of such counters are welcome (see `CONTRIBUTING.md` in the source repo).
+TypeScript and JavaScript are measured on every facts row. Other stacks are measured on the language-independent rows (size, tests run, failures, coverage, CI gating, security, containers); their type-safety and code-habit rows become `[n/a: no TS/JS code]` and drop from the score for every product. You may write your own counter for another language, provided it states its method, tags its output `[script]`, applies one rule to every product, and is saved in `<RUN>/scripts/` so the count can be reproduced. Contributions of such counters are welcome (see [CONTRIBUTING.md](https://github.com/xylarshayu/engineering-judgement/blob/main/CONTRIBUTING.md)).
 
 ## Done
 

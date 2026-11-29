@@ -22,7 +22,8 @@ You are the integrity critic for the Engineering Health page at <RUN>/pages/heal
 - asymmetry: a caveat or mitigation given to one product and not to another in the same situation;
 - favourable drift toward any product, and over-correction against one;
 - hand-waving, missing chapters, any mention of people, em-dashes.
-Open at least 30 cited file:line references in the code and report how many were accurate.
+Open at least 30 cited file:line references in the code, or every one if fewer, and report how many were
+accurate.
 Write <RUN>/checks/health--integrity.md: one numbered finding per problem (page line, problem, source, fix,
 severity high | medium | low), then a bias check, then an empty "## Dispositions" section.
 ```
