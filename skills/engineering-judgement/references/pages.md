@@ -19,7 +19,7 @@ Copy the template to `plan.md`, keep its chapters in order, and replace every pl
 - **Row format.** `| <span title="higher is better">↑</span> Label [tag] | value | value |`. Header cells are the exact product names, in `rows.json` order. The label in `rows.json` equals the label without the tag. `score.py --bold` and check 4 parse this format.
 - **Bold.** Never bold facts cells by hand. `score.py --bold` bolds the best value of each scored row (comparative) or each value that meets its bar (solo), and unbolds every other cell.
 - **Score chapter.** The facts page ends with a score chapter that states the rule, cites `scripts/score.py` and `scoring/rows.json`, pastes the tables from `scoring/score.md`, and lists the rows not scored with their reasons.
-- **Scorecard.** The health page pastes the table from `scoring/scorecard.md` verbatim; check 9 fails otherwise. Its appendix holds the source matrices so every cell can be recomputed.
+- **Scorecard.** The health page pastes every table from `scoring/scorecard.md` verbatim (the means, then the Engineering system and Design tables); check 9 fails otherwise. Its appendix holds the source matrices so every cell can be recomputed.
 - **Epilogues.** Facts and Health end with an epilogue: for each metric or dimension, why it matters, what a better value suggests, and what it does not show.
 - **Priorities.** Health and Methodology mark chapters P0 (read if nothing else), P1 (read before acting) and P2 (how it was done and where it can be wrong), in the chapter title and in the intro.
 - **Ties and precision.** Every judged score is plus or minus 1; gaps under about 1 point are ties. Say so where ranks are close.

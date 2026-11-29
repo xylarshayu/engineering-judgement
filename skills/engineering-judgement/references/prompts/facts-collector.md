@@ -77,6 +77,8 @@ YOUR TASK: assemble the facts page from <RUN>/facts/*.md, <RUN>/runs/*.json and 
 Per-repo rates combine into one product value weighted by the repo's denominator lines: JS and TS app lines (the JS and TS entries of `app_languages`, the denominator `metrics.py` uses) for the `signals_per_1000` rows, `ts_lines` for type safety. Grades follow the scales in `thresholds.md`. Metrics keys are under `repos.<product>.<repo>` unless they start with `totals`.
 
 - A count of things (Dockerfiles, workflows) is 0 when the thing is absent. A rate or quality row about a thing that does not exist is `[n/a: no <thing>]`.
+- A repo whose `notes` in `metrics.json` include `loc: no counted code` adds nothing to a size or rate row; a product with no counted code in any repo is `[n/a: no counted code]` on those rows.
+- Every rate cell shows its count and denominator, for example `2.1 (212 / 99,280)`.
 - For a product with no TS or JS code, the four `signals_per_1000` rows and every type-safety row are `[n/a: no TS/JS code]`. The other rows apply to any language; a null metric keeps the reason `metrics.json` gives.
 
 | Chapter | Row | Dir | Tag | Rule |
@@ -98,20 +100,20 @@ Per-repo rates combine into one product value weighted by the repo's denominator
 | Type safety | `@ts-ignore`, `@ts-nocheck`, `@ts-expect-error` per 1,000 TypeScript lines | ↓ | [script] | `per_1000.ts_ignore` |
 | Type safety | Runtime validation libraries | ◦ | [script] | `validation_libraries`, listed |
 | Type safety | Typed contract shared by frontend and backend | ↑ | [read] | Grade, from imports of shared types or a generated client |
-| Tests run | Repos with no test code | ↓ | [script] | Repos with `tests.test_files` = 0 |
-| Tests run | Unit runs that did not finish | ↓ | [ran] | Repos whose latest full unit run timed out, crashed or could not start |
-| Tests run | Repos with a failing test in a reported run | ↓ | [ran] | Repos with `failed` above 0 in their latest full run |
+| Tests run | Repos with no test code, percent of repos | ↓ | [script] | Repos with `tests.test_files` = 0, over all repos, x 100 |
+| Tests run | Unit runs that did not finish, percent of unit runs | ↓ | [ran] | Repos whose latest full unit run timed out, crashed or could not start, over repos with a unit suite, x 100 |
+| Tests run | Repos with a failing test, percent of repos with a reported run | ↓ | [ran] | Repos with `failed` above 0 in their latest full run, over repos whose run reported results, x 100 |
 | Tests run | Tests passed, failed, skipped | ◦ | [ran] | Summed from `runs/*.json` |
 | Tests run | Typecheck | ↑ | [ran] | Grade of the product's worst repo |
-| Tests run | Lint errors | ↓ | [ran] | Errors from each repo's own lint command, summed |
-| Tests run | Format check failures | ↓ | [ran] | Files each repo's own format gate reports, summed |
-| Tests run | Test files the runner does not collect | ↓ | [ran] | Test files on disk missing from the runner's own JSON listing |
-| Tests run | Literal or missing assertions | ↓ | [read] | Test cases with no assertion or only a literal one, in the tests read |
+| Tests run | Lint errors per 1,000 app and test lines | ↓ | [ran] | Errors from each repo's own lint command, summed, over `totals...loc.app` + `totals...loc.test`, x 1,000 |
+| Tests run | Files failing the format check, per 100 app and test files | ↓ | [ran] | Files each repo's own format gate reports, summed, over `files_app` + `tests.test_files` summed, x 100 |
+| Tests run | Test files the runner does not collect, per 100 test files | ↓ | [ran] | Test files on disk missing from the runner's own JSON listing, over `totals...tests.test_files`, x 100 |
+| Tests run | Literal or missing assertions per 100 test cases read | ↓ | [read] | Test cases with no assertion or only a literal one, over the test cases in the files read, x 100 |
 | Tests run | Line coverage, weighted by lines | ↑ | [ran] | Each repo's own coverage command, weighted by lines measured; unmeasured repos listed |
 | Tests run | Time and setup to run the suites | ◦ | [ran] | From `runs/*.json`: setup steps, minutes, undocumented needs |
 | CI and gating | Repos with a CI workflow on the branch read | ↑ | [script] | Repos with `ci.github_workflows` or `ci.other_ci_files` above 0, as a percent |
 | CI and gating | Required checks and reviews before merge | ↑ | [read] | Grade, from branch protection or rulesets read with read-only `gh api` |
-| CI and gating | Recent CI runs on the branch read | ◦ | [script] | `ci.runs` when `metrics.py` ran with `--gh-repo-prefix` |
+| CI and gating | Recent CI runs on the branch read | ◦ | [script] | `ci.runs` when `metrics.py` ran with `--gh-repo-prefix`, counting only runs whose `headBranch` is the branch read |
 | Security and platform | Every security and platform row in `thresholds.md` | as listed there | [read] | Grade or count by the reason column there, each with a path and lines |
 
 ## Solo mode

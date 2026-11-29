@@ -20,15 +20,15 @@ A run may override any bar in `rows.json` by giving the row its own `threshold` 
 | Type safety | Non-null assertion `!` per 1,000 TypeScript lines | down | 2 | 10 | Claims a value exists without checking. |
 | Type safety | `@ts-ignore`, `@ts-nocheck`, `@ts-expect-error` per 1,000 TypeScript lines | down | 0.5 | 2 | Each one hides a compiler error. |
 | Type safety | Typed contract shared by frontend and backend | up | 2 | 1 | Grade scale: none=0, partly shared=1, one shared source of types=2. |
-| Tests run | Repos with no test code | down | 0 | 0 | Any repo with no tests misses the bar. |
-| Tests run | Unit runs that did not finish | down | 0 | 0 | A run that cannot finish gives no evidence. |
-| Tests run | Repos with a failing test in a reported run | down | 0 | 0 | A failing test on the branch read is a miss. |
+| Tests run | Repos with no test code, percent of repos | down | 0 | 0 | Percent (0 to 100). Any repo with no tests misses the bar. |
+| Tests run | Unit runs that did not finish, percent of unit runs | down | 0 | 0 | Percent (0 to 100). A run that cannot finish gives no evidence. |
+| Tests run | Repos with a failing test, percent of repos with a reported run | down | 0 | 0 | Percent (0 to 100). A failing test on the branch read is a miss. |
 | Tests run | Typecheck | up | 2 | 1 | Grade scale: fails=0, passes with errors suppressed=1, passes=2. |
-| Tests run | Lint errors | down | 0 | 10 | A clean lint run meets the bar. |
-| Tests run | Format check failures | down | 0 | 5 | A formatted codebase should pass its own check. |
-| Tests run | Test files the runner does not collect | down | 0 | 2 | Tests that never run protect nothing. |
-| Tests run | Literal or missing assertions | down | 0 | 3 | A test that asserts nothing real proves nothing. |
-| Tests run | Line coverage, weighted by lines | up | 70 | 40 | Percent (0 to 100). Seventy meets; forty is partial. |
+| Tests run | Lint errors per 1,000 app and test lines | down | 0 | 1 | A clean lint run meets the bar. |
+| Tests run | Files failing the format check, per 100 app and test files | down | 0 | 2 | A formatted codebase should pass its own check. |
+| Tests run | Test files the runner does not collect, per 100 test files | down | 0 | 2 | Tests that never run protect nothing. |
+| Tests run | Literal or missing assertions per 100 test cases read | down | 0 | 3 | A test that asserts nothing real proves nothing. |
+| Tests run | Line coverage, weighted by lines | up | 70 | 50 | Percent (0 to 100). Seventy meets; fifty is partial. |
 | CI and gating | Repos with a CI workflow on the branch read | up | 100 | 50 | Percent of repos (0 to 100); every repo should have CI. |
 | CI and gating | Required checks and reviews before merge | up | 2 | 1 | Grade scale: none=0, checks or reviews=1, both=2. |
 | Security and platform | Caller identity checked by the server in every service | up | 2 | 1 | Grade scale: no=0, some services=1, every service=2. |

@@ -85,15 +85,15 @@ Each row label also starts with a mark for which way is better. Hover over it fo
 
 | Per product | `<PRODUCT 1>` | `<PRODUCT 2>` | `<PRODUCT 3>` |
 |---|---|---|---|
-| <span title="lower is better">↓</span> Repos with no test code [script] | `<value>` | `<value>` | `<value>` |
-| <span title="lower is better">↓</span> Unit runs that did not finish [ran] | `<value>` | `<value>` | `<value>` |
-| <span title="lower is better">↓</span> Repos with a failing test in a reported run [ran] | `<value>` | `<value>` | `<value>` |
+| <span title="lower is better">↓</span> Repos with no test code, percent of repos [script] | `<value>` | `<value>` | `<value>` |
+| <span title="lower is better">↓</span> Unit runs that did not finish, percent of unit runs [ran] | `<value>` | `<value>` | `<value>` |
+| <span title="lower is better">↓</span> Repos with a failing test, percent of repos with a reported run [ran] | `<value>` | `<value>` | `<value>` |
 | <span title="neutral, context only">◦</span> Tests passed, failed, skipped [ran] | `<value>` | `<value>` | `<value>` |
 | <span title="higher is better">↑</span> Typecheck [ran] | `<value>` | `<value>` | `<value>` |
-| <span title="lower is better">↓</span> Lint errors [ran] | `<value>` | `<value>` | `<value>` |
-| <span title="lower is better">↓</span> Format check failures [ran] | `<value>` | `<value>` | `<value>` |
-| <span title="lower is better">↓</span> Test files the runner does not collect [ran] | `<value>` | `<value>` | `<value>` |
-| <span title="lower is better">↓</span> Literal or missing assertions [read] | `<value>` | `<value>` | `<value>` |
+| <span title="lower is better">↓</span> Lint errors per 1,000 app and test lines [ran] | `<value>` | `<value>` | `<value>` |
+| <span title="lower is better">↓</span> Files failing the format check, per 100 app and test files [ran] | `<value>` | `<value>` | `<value>` |
+| <span title="lower is better">↓</span> Test files the runner does not collect, per 100 test files [ran] | `<value>` | `<value>` | `<value>` |
+| <span title="lower is better">↓</span> Literal or missing assertions per 100 test cases read [read] | `<value>` | `<value>` | `<value>` |
 | <span title="higher is better">↑</span> Line coverage, weighted by lines [ran] | `<value>` | `<value>` | `<value>` |
 | <span title="neutral, context only">◦</span> Time and setup to run the suites [ran] | `<value>` | `<value>` | `<value>` |
 

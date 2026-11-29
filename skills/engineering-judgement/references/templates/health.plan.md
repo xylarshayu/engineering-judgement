@@ -3,7 +3,7 @@ title: Engineering health of <PRODUCTS>
 objective: How <PRODUCTS> do on design, code, tests, delivery and security, judged from evidence and independently checked, with stated limits.
 ---
 
-`<PRODUCTS>`, each read on `<DATE>` at the branches listed on the methodology page. The evaluation looks at the code and its systems only, never at people. The scorecard keeps the order `scorecard.py` writes (highest combined score first); every other table lists products alphabetically.
+`<PRODUCTS>`, each read on `<DATE>` at the branches listed on the methodology page. The evaluation looks at the code and its systems only, never at people. The scorecard tables keep the order `scorecard.py` writes (highest combined score first; by name in solo mode); every other table lists products alphabetically.
 
 It ran in two passes over the same code. The **design pass** asks how well each product solves its hardest problems, whether its complexity is earned, how disciplined its contracts and types are, and how much debt it carries. The **engineering-system pass** asks what its tests prove, whether CI gates merges, how robust, secure and operable it is, and how easy it is to join.
 
@@ -19,7 +19,7 @@ Chapters are marked by priority:
 
 **The scores.** Engineering is the mean of 13 engineering-system dimensions, design the mean of 8 design dimensions, and combined is half of each. The rule was fixed before any score was seen (`aggregation.md`).
 
-`<Paste the table from scoring/scorecard.md verbatim.>`
+`<Paste the means table from scoring/scorecard.md verbatim.>`
 
 **P0.** `<Three to six bullets: the bottom line, each with its chapter. Name ties: gaps under about 1 point.>`
 
@@ -29,32 +29,7 @@ Treat every score as plus or minus 1. A gap of more than about a point is real; 
 
 <!-- collapsible: All scores, per dimension -->
 
-| Engineering system | `<PRODUCT 1>` | `<PRODUCT 2>` | `<PRODUCT 3>` |
-|---|---|---|---|
-| Codebase maturity | `<cell>` | `<cell>` | `<cell>` |
-| Organization coherence | `<cell>` | `<cell>` | `<cell>` |
-| Code cleanliness | `<cell>` | `<cell>` | `<cell>` |
-| Architecture fit | `<cell>` | `<cell>` | `<cell>` |
-| Runtime robustness | `<cell>` | `<cell>` | `<cell>` |
-| Modernity | `<cell>` | `<cell>` | `<cell>` |
-| Security posture | `<cell>` | `<cell>` | `<cell>` |
-| Operability and observability | `<cell>` | `<cell>` | `<cell>` |
-| Docs and onboarding | `<cell>` | `<cell>` | `<cell>` |
-| Verification breadth | `<cell>` | `<cell>` | `<cell>` |
-| Verification honesty | `<cell>` | `<cell>` | `<cell>` |
-| CI gating | `<cell>` | `<cell>` | `<cell>` |
-| Test maintainability | `<cell>` | `<cell>` | `<cell>` |
-
-| Design | `<PRODUCT 1>` | `<PRODUCT 2>` | `<PRODUCT 3>` |
-|---|---|---|---|
-| Solution design | `<cell>` | `<cell>` | `<cell>` |
-| API and contract discipline | `<cell>` | `<cell>` | `<cell>` |
-| Type safety | `<cell>` | `<cell>` | `<cell>` |
-| Structure and boundaries | `<cell>` | `<cell>` | `<cell>` |
-| Implementation quality | `<cell>` | `<cell>` | `<cell>` |
-| Engineering proportionality | `<cell>` | `<cell>` | `<cell>` |
-| Tech debt (10 = little) | `<cell>` | `<cell>` | `<cell>` |
-| Problem-solving novelty (5 = standard patterns done well) | `<cell>` | `<cell>` | `<cell>` |
+`<Paste the Engineering system and Design tables from scoring/scorecard.md verbatim.>`
 
 `<Every disagreement from scoring/scorecard.json: the cell, its spread, which source the evidence supports and why. The cell stays as the rule computes it.>`
 
