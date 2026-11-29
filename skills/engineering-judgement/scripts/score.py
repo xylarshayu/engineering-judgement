@@ -6,7 +6,7 @@ import re
 import sys
 from datetime import datetime, timezone
 
-DIR_RE = re.compile(r'^\s*(?:<span title="[^"]*">)?([↑↓◦])(?:</span>)?\s*')
+DIR_RE = re.compile(r'^\s*<span title="[^"]*">([↑↓◦])</span>\s*')
 
 
 def beats(direction, a, b):
@@ -49,6 +49,8 @@ def score(data):
     comparative = len(products) >= 3
     used, dropped = [], []
     for r in data["rows"]:
+        if r.get("dir") not in ("up", "down"):
+            sys.exit(f"score: row '{r.get('label')}' has dir {r.get('dir')!r}; use \"up\" or \"down\"")
         reason = drop_reason(r, products, comparative)
         if reason:
             dropped.append({"label": r["label"], "reason": reason})
@@ -64,15 +66,14 @@ def score(data):
     chapters = {c: {p: mean([r["points"][p] for r in rs]) * scale for p in products}
                 for c, rs in by_chapter.items()}
     overall = {p: mean([ch[p] for ch in chapters.values()]) for p in products} if chapters else {}
+    return {"mode": "comparative" if comparative else "solo", "chapters": chapters, "overall": overall,
+            "used": used, "dropped": dropped}
 
+
+def rounded(result):
     def rnd(d):
         return {k: round(v, 2) for k, v in d.items()}
-
-    for r in used:
-        r["points"] = rnd(r["points"])
-    return {"mode": "comparative" if comparative else "solo",
-            "chapters": {c: rnd(v) for c, v in chapters.items()},
-            "overall": rnd(overall), "used": used, "dropped": dropped}
+    return {**result, "chapters": {c: rnd(v) for c, v in result["chapters"].items()}, "overall": rnd(result["overall"])}
 
 
 def to_markdown(result, products):
@@ -185,9 +186,9 @@ def main():
         text = bold(text, result, data["products"])
         with open(args.bold, "w") as f:
             f.write(text)
-    result["generated_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    out = {**rounded(result), "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
     with open(args.out, "w") as f:
-        json.dump(result, f, indent=2, ensure_ascii=False)
+        json.dump(out, f, indent=2, ensure_ascii=False)
     if args.md:
         with open(args.md, "w") as f:
             f.write(to_markdown(result, data["products"]))

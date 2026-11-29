@@ -81,6 +81,19 @@ class ScoreTests(unittest.TestCase):
         self.assertEqual(r["dropped"], [{"label": "x", "reason": "no threshold"}])
         self.assertEqual(r["used"], [])
 
+    def test_unknown_dir_rejected(self):
+        for d in ("neutral", None, "Up"):
+            with self.subTest(dir=d), self.assertRaisesRegex(SystemExit, "row 'x' has dir"):
+                run(list("ABC"), row("x", {"A": 1, "B": 2, "C": 3}, dir=d))
+
+    def test_markdown_formats_raw_value_once(self):
+        th = {"meets": 1, "partial": 0.5}
+        values = [1] * 37 + [0.5] + [0] * 23
+        r = run(["A"], *[row(f"r{i}", {"A": v}, threshold=th) for i, v in enumerate(values)])
+        self.assertAlmostEqual(r["chapters"]["Code"]["A"], 37.5 / 61 * 10)
+        self.assertIn("| Code | 6.1 |", score.to_markdown(r, ["A"]))
+        self.assertEqual(score.rounded(r)["chapters"]["Code"]["A"], 6.15)
+
 
 PLAN = """# Facts
 
@@ -89,7 +102,7 @@ PLAN = """# Facts
 | <span title="more is better">↑</span> Tests per line | 0.2 | **0.5** | 0.5 |
 | <span title="less is better">↓</span> Logs per 1,000 lines | **3** | 9 | 7 |
 | <span title="fewer is better">↓</span> Tied row | **4** | 4 | 4 |
-| ◦ Context row | **x** | y | z |
+| <span title="neutral, context only">◦</span> Context row | **x** | y | z |
 """
 
 
@@ -111,7 +124,7 @@ class BoldTests(unittest.TestCase):
 | <span title="more is better">↑</span> Tests per line | 0.2 | **0.5** | **0.5** |
 | <span title="less is better">↓</span> Logs per 1,000 lines | **3** | 9 | 7 |
 | <span title="fewer is better">↓</span> Tied row | 4 | 4 | 4 |
-| ◦ Context row | x | y | z |
+| <span title="neutral, context only">◦</span> Context row | x | y | z |
 """)
 
     def test_solo_bolds_meets_cells(self):
@@ -162,6 +175,11 @@ class BoldTests(unittest.TestCase):
     def test_missing_label_fails(self):
         plan = PLAN.replace("Tests per line", "Other")
         with self.assertRaisesRegex(SystemExit, "Tests per line"):
+            score.bold(plan, score.score(self.rows()), self.rows()["products"])
+
+    def test_bare_arrow_is_not_a_facts_row(self):
+        plan = PLAN.replace('<span title="more is better">↑</span> Tests per line', "↑ Tests per line")
+        with self.assertRaisesRegex(SystemExit, "label 'Tests per line' matches 0 rows"):
             score.bold(plan, score.score(self.rows()), self.rows()["products"])
 
     def test_header_missing_product_fails(self):
