@@ -14,8 +14,8 @@
       "trackfinch": 4.58
     },
     "Tests run": {
-      "billfern": 6.88,
-      "classmoor": 1.46,
+      "billfern": 7.29,
+      "classmoor": 1.04,
       "notewren": 8.54,
       "trackfinch": 3.12
     },
@@ -33,8 +33,8 @@
     }
   },
   "overall": {
-    "billfern": 6.46,
-    "classmoor": 3.11,
+    "billfern": 6.55,
+    "classmoor": 3.03,
     "notewren": 5.28,
     "trackfinch": 5.14
   },
@@ -280,30 +280,30 @@
     },
     {
       "chapter": "Tests run",
-      "label": "Repos with no test code",
+      "label": "Repos with no test code, percent of repos",
       "dir": "down",
       "values": {
         "billfern": 0,
-        "classmoor": 1,
+        "classmoor": 33.3,
         "notewren": 0,
-        "trackfinch": 1
+        "trackfinch": 25.0
       },
       "points": {
         "billfern": 2.5,
-        "classmoor": 0.5,
+        "classmoor": 0,
         "notewren": 2.5,
-        "trackfinch": 0.5
+        "trackfinch": 1
       }
     },
     {
       "chapter": "Tests run",
-      "label": "Unit runs that did not finish",
+      "label": "Unit runs that did not finish, percent of unit runs",
       "dir": "down",
       "values": {
         "billfern": 0,
         "classmoor": 0,
         "notewren": 0,
-        "trackfinch": 1
+        "trackfinch": 33.3
       },
       "points": {
         "billfern": 2.0,
@@ -314,19 +314,19 @@
     },
     {
       "chapter": "Tests run",
-      "label": "Repos with a failing test in a reported run",
+      "label": "Repos with a failing test, percent of repos with a reported run",
       "dir": "down",
       "values": {
-        "billfern": 1,
-        "classmoor": 1,
+        "billfern": 33.3,
+        "classmoor": 50.0,
         "notewren": 0,
-        "trackfinch": 1
+        "trackfinch": 50.0
       },
       "points": {
-        "billfern": 1.0,
-        "classmoor": 1.0,
+        "billfern": 2,
+        "classmoor": 0.5,
         "notewren": 3,
-        "trackfinch": 1.0
+        "trackfinch": 0.5
       }
     },
     {
@@ -349,13 +349,13 @@
     },
     {
       "chapter": "Tests run",
-      "label": "Lint errors",
+      "label": "Lint errors per 1,000 app and test lines",
       "dir": "down",
       "values": {
         "billfern": 0,
-        "classmoor": 212,
-        "notewren": 3,
-        "trackfinch": 18
+        "classmoor": 2.14,
+        "notewren": 0.08,
+        "trackfinch": 0.11
       },
       "points": {
         "billfern": 3,
@@ -366,13 +366,13 @@
     },
     {
       "chapter": "Tests run",
-      "label": "Format check failures",
+      "label": "Files failing the format check, per 100 app and test files",
       "dir": "down",
       "values": {
         "billfern": 0,
-        "classmoor": 64,
+        "classmoor": 9.6,
         "notewren": 0,
-        "trackfinch": 7
+        "trackfinch": 0.9
       },
       "points": {
         "billfern": 2.5,
@@ -383,13 +383,13 @@
     },
     {
       "chapter": "Tests run",
-      "label": "Literal or missing assertions",
+      "label": "Literal or missing assertions per 100 test cases read",
       "dir": "down",
       "values": {
-        "billfern": 12,
-        "classmoor": 17,
-        "notewren": 1,
-        "trackfinch": 11
+        "billfern": 2.7,
+        "classmoor": 4.1,
+        "notewren": 0.2,
+        "trackfinch": 2.6
       },
       "points": {
         "billfern": 1,
@@ -682,7 +682,7 @@
   ],
   "dropped": [
     {
-      "label": "Test files the runner does not collect",
+      "label": "Test files the runner does not collect, per 100 test files",
       "reason": "the Go test runner lists packages, not files, so the row cannot use one rule for notewren's sync-server"
     },
     {
@@ -698,5 +698,5 @@
       "reason": "n/a for notewren"
     }
   ],
-  "generated_at": "2026-11-29T14:04:23+00:00"
+  "generated_at": "2026-11-29T14:35:22+00:00"
 }

@@ -69,7 +69,7 @@ Four products in 12 repos. Every repo was read at its default branch, `develop` 
 |---|---|---|---|---|
 | <span title="neutral, context only">◦</span> App code (lines) [script] | 48,210 | 71,940 | 22,630 (Go 5,150) | 96,380 |
 | <span title="higher is better">↑</span> Test lines per app line [script] | **0.92** | 0.38 | 0.71 | 0.64 |
-| <span title="neutral, context only">◦</span> Assertions per test case [script] | 2.4 | 1.6 | 3.1 | 2.0 |
+| <span title="neutral, context only">◦</span> Assertions per test case [script] | 2.4 | 1.6 | 3.1 (app only: no case counter for Go) | 2.0 |
 | <span title="lower is better">↓</span> `console.log`, `.debug`, `.info` per 1,000 app lines [script] | 0.41 | 3.82 | **0.23** | 1.12 |
 | <span title="lower is better">↓</span> Commented-out code lines per 1,000 app lines [script] | 1.20 | 4.61 | **0.86** | 2.30 |
 | <span title="lower is better">↓</span> App files of 500 lines or more, per 100 app files [script] | 1.8 (6 / 334) | **1.2 (6 / 500)** | 2.9 (4 / 138) | 3.5 (19 / 543) |
@@ -104,15 +104,15 @@ Each repo's own test command ran once with `CI=true` and a hard timeout of 1,200
 
 | Per product | billfern | classmoor | notewren | trackfinch |
 |---|---|---|---|---|
-| <span title="lower is better">↓</span> Repos with no test code [script] | **0** | 1 (infra) | **0** | 1 (platform-deploy) |
-| <span title="lower is better">↓</span> Unit runs that did not finish [ran] | **0** | **0** | **0** | 1 (scan-ingest: timed out at 1,200 s waiting for a Kafka broker) |
-| <span title="lower is better">↓</span> Repos with a failing test in a reported run [ran] | 1 (pdf-render: 4 snapshot tests) | 1 (portal: 3 tests) | **0** | 1 (tracking-api: 2 tests) |
+| <span title="lower is better">↓</span> Repos with no test code, percent of repos [script] | **0.0 (0 of 3)** | 33.3 (1 of 3: infra) | **0.0 (0 of 2)** | 25.0 (1 of 4: platform-deploy) |
+| <span title="lower is better">↓</span> Unit runs that did not finish, percent of unit runs [ran] | **0.0 (0 of 3)** | **0.0 (0 of 2)** | **0.0 (0 of 2)** | 33.3 (1 of 3: scan-ingest timed out at 1,200 s waiting for a Kafka broker) |
+| <span title="lower is better">↓</span> Repos with a failing test, percent of repos with a reported run [ran] | 33.3 (1 of 3: pdf-render, 4 snapshot tests) | 50.0 (1 of 2: portal, 3 tests) | **0.0 (0 of 2)** | 50.0 (1 of 2: tracking-api, 2 tests; scan-ingest did not report) |
 | <span title="neutral, context only">◦</span> Tests passed, failed, skipped [ran] | 2,914 / 4 / 12 | 1,208 / 3 / 41 | 1,377 / 0 / 4 | 2,431 / 2 / 66 (scan-ingest not counted) |
 | <span title="higher is better">↑</span> Typecheck [ran] | **2: passes** | 0: fails (portal: 143 errors) | **2: passes** | 1: passes with errors suppressed (ops-dashboard: `strict` off) |
-| <span title="lower is better">↓</span> Lint errors [ran] | **0** | 212 | 3 | 18 |
-| <span title="lower is better">↓</span> Format check failures [ran] | **0** | 64 | **0** | 7 |
-| <span title="lower is better">↓</span> Test files the runner does not collect [ran] | 3 (web/e2e/) | 9 | 0 (app only) [n/a: sync-server, Go lists packages] | 4 |
-| <span title="lower is better">↓</span> Literal or missing assertions [read] | 12 cases in 40 files read | 17 cases in 40 files read | **1 case in 40 files read** | 11 cases in 40 files read |
+| <span title="lower is better">↓</span> Lint errors per 1,000 app and test lines [ran] | **0.00 (0 / 92,560)** | 2.14 (212 / 99,280) | 0.08 (3 / 38,700) | 0.11 (18 / 158,060) |
+| <span title="lower is better">↓</span> Files failing the format check, per 100 app and test files [ran] | **0.0 (0 / 546)** | 9.6 (64 / 668) | **0.0 (0 / 235)** | 0.9 (7 / 779) |
+| <span title="lower is better">↓</span> Test files the runner does not collect, per 100 test files [ran] | 1.4 (3 / 212: web/e2e/) | 5.4 (9 / 168) | 0.0 (0 / 71, app only) [n/a: sync-server, Go lists packages] | 1.7 (4 / 236) |
+| <span title="lower is better">↓</span> Literal or missing assertions per 100 test cases read [read] | 2.7 (12 / 440 cases in 40 files read) | 4.1 (17 / 410 cases in 40 files read) | **0.2 (1 / 450 cases in 40 files read)** | 2.6 (11 / 420 cases in 40 files read) |
 | <span title="higher is better">↑</span> Line coverage, weighted by lines [ran] | 74.6 | 41.2 | **77.3** | 63.5 (scan-ingest unmeasured) |
 | <span title="neutral, context only">◦</span> Time and setup to run the suites [ran] | 11 min; Postgres from the repo's compose file; pdf-render needs fonts the repo does not ship | 19 min; Postgres with the policy migrations and a seed script, both documented | 6 min; no services | 27 min, plus 20 min timed out; scan-ingest needs a Kafka broker the repo does not provision |
 
@@ -199,16 +199,16 @@ Computed by `scripts/score.py` from `scoring/rows.json`, which also sets the bol
 |---|---|---|---|---|
 | Code size and habits | 6.7 | 1.7 | 7.8 | 3.9 |
 | Type safety | 9.2 | 0.0 | 6.2 | 4.6 |
-| Tests run | 6.9 | 1.5 | 8.5 | 3.1 |
+| Tests run | 7.3 | 1.0 | 8.5 | 3.1 |
 | CI and gating | 5.0 | 5.0 | 0.0 | 10.0 |
-| Security and platform | 4.6 | 7.4 | 3.9 | 4.1 |
-| **Overall** | **6.5** | **3.1** | **5.3** | **5.1** |
+| Security and platform | 4.6 | 7.4 | 3.8 | 4.1 |
+| **Overall** | **6.5** | **3.0** | **5.3** | **5.1** |
 
 **Rows not scored.**
 
 | Row | Reason |
 |---|---|
-| Test files the runner does not collect | the Go test runner lists packages, not files, so the row cannot use one rule for notewren's sync-server |
+| Test files the runner does not collect, per 100 test files | the Go test runner lists packages, not files, so the row cannot use one rule for notewren's sync-server |
 | Key material or secret in source or frontend bundle | all tie |
 | Deployment manifests that run as non-root with a read-only root filesystem | n/a for notewren |
 | Liveness and readiness probes | n/a for notewren |

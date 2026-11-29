@@ -19,15 +19,15 @@
 | `@ts-ignore`, `@ts-nocheck`, `@ts-expect-error` per 1,000 TypeScript lines | 0.20 | [script] | typesafety.json per_1000.ts_ignore |
 | Runtime validation libraries | zod (api) | [script] | typesafety.json validation_libraries |
 | Typed contract shared by frontend and backend | 2: one shared source (client-sdk/src/generated/ from api/openapi.yaml); the client is the SDK, there is no web frontend | [read] | read |
-| Repos with no test code | 0 | [script] | metrics.json tests.test_files |
-| Unit runs that did not finish | 0 | [ran] | runs |
-| Repos with a failing test in a reported run | 1 (client-sdk: one retry-timing test) | [ran] | runs |
+| Repos with no test code, percent of repos | 0.0 (0 of 2) | [script] | metrics.json tests.test_files |
+| Unit runs that did not finish, percent of unit runs | 0.0 (0 of 2) | [ran] | runs |
+| Repos with a failing test, percent of repos with a reported run | 50.0 (1 of 2: client-sdk, one retry-timing test) | [ran] | runs |
 | Tests passed, failed, skipped | 1,146 / 1 / 3 | [ran] | runs |
 | Typecheck | 2: passes | [ran] | runs |
-| Lint errors | 4 (client-sdk) | [ran] | runs |
-| Format check failures | 0 | [ran] | runs |
-| Test files the runner does not collect | 0 | [ran] | runs |
-| Literal or missing assertions | 2 cases in 40 files read | [read] | read |
+| Lint errors per 1,000 app and test lines | 0.13 (4 / 29,660; all in client-sdk) | [ran] | runs |
+| Files failing the format check, per 100 app and test files | 0.0 (0 / 258) | [ran] | runs |
+| Test files the runner does not collect, per 100 test files | 0.0 (0 / 96) | [ran] | runs |
+| Literal or missing assertions per 100 test cases read | 0.5 (2 / 380 cases in 40 files read) | [read] | read |
 | Line coverage, weighted by lines | 66.2 | [ran] | runs |
 | Time and setup to run the suites | 5 min 22 s; Postgres from the repo's compose file | [ran] | runs |
 | Repos with a CI workflow on the branch read | 100.0 (2 of 2) | [script] | metrics.json ci |

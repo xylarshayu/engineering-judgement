@@ -94,16 +94,16 @@ Each repo's own test command ran once with `CI=true` and a hard timeout of 1,200
 
 | Per product | Bar | ledgerloom |
 |---|---|---|
-| <span title="lower is better">↓</span> Repos with no test code [script] | meets 0, partial 0 | **0** |
-| <span title="lower is better">↓</span> Unit runs that did not finish [ran] | meets 0, partial 0 | **0** |
-| <span title="lower is better">↓</span> Repos with a failing test in a reported run [ran] | meets 0, partial 0 | 1 (client-sdk: one retry-timing test) |
+| <span title="lower is better">↓</span> Repos with no test code, percent of repos [script] | meets 0, partial 0 | **0.0 (0 of 2)** |
+| <span title="lower is better">↓</span> Unit runs that did not finish, percent of unit runs [ran] | meets 0, partial 0 | **0.0 (0 of 2)** |
+| <span title="lower is better">↓</span> Repos with a failing test, percent of repos with a reported run [ran] | meets 0, partial 0 | 50.0 (1 of 2: client-sdk, one retry-timing test) |
 | <span title="neutral, context only">◦</span> Tests passed, failed, skipped [ran] | none | 1,146 / 1 / 3 |
 | <span title="higher is better">↑</span> Typecheck [ran] | meets 2, partial 1 | **2: passes** |
-| <span title="lower is better">↓</span> Lint errors [ran] | meets 0, partial 10 | 4 (client-sdk) |
-| <span title="lower is better">↓</span> Format check failures [ran] | meets 0, partial 5 | **0** |
-| <span title="lower is better">↓</span> Test files the runner does not collect [ran] | meets 0, partial 2 | **0** |
-| <span title="lower is better">↓</span> Literal or missing assertions [read] | meets 0, partial 3 | 2 cases in 40 files read |
-| <span title="higher is better">↑</span> Line coverage, weighted by lines [ran] | meets 70, partial 40 | 66.2 |
+| <span title="lower is better">↓</span> Lint errors per 1,000 app and test lines [ran] | meets 0, partial 1 | 0.13 (4 / 29,660; all in client-sdk) |
+| <span title="lower is better">↓</span> Files failing the format check, per 100 app and test files [ran] | meets 0, partial 2 | **0.0 (0 / 258)** |
+| <span title="lower is better">↓</span> Test files the runner does not collect, per 100 test files [ran] | meets 0, partial 2 | **0.0 (0 / 96)** |
+| <span title="lower is better">↓</span> Literal or missing assertions per 100 test cases read [read] | meets 0, partial 3 | 0.5 (2 / 380 cases in 40 files read) |
+| <span title="higher is better">↑</span> Line coverage, weighted by lines [ran] | meets 70, partial 50 | 66.2 |
 | <span title="neutral, context only">◦</span> Time and setup to run the suites [ran] | none | 5 min 22 s; Postgres from the repo's compose file |
 
 <!-- collapsible: Per repo: command, result, time and setup -->

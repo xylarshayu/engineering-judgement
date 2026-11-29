@@ -299,7 +299,7 @@ flowchart LR
 - The products differ in age and size (22,630 to 96,380 app lines); scores describe the code at the snapshot, not its direction.
 - Hiding names was imperfect: each product's domain (invoices, schools, notes, parcels) is visible in its reports.
 - Evaluators and verifiers were one model family, judges another; a mistake both families are prone to can survive every stage.
-- The facts score and these scores can diverge sharply. The facts score counts checkable rows by rank; these scores are judged against the calibration from what the code does. classmoor is last on the facts score (3.1) and first on security here.
+- The facts score and these scores can diverge sharply. The facts score counts checkable rows by rank; these scores are judged against the calibration from what the code does. classmoor is last on the facts score (3.0) and first on security here.
 
 <!-- collapsible: Appendix: source matrices for every cell -->
 

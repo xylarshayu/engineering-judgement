@@ -17,12 +17,12 @@ This rule turns the verifier scores and the judge scores (blind in comparative m
 - A judged score is good to about plus or minus 1. Do not read more precision into it than that.
 - Gaps under about 1 point are ties.
 
-## Changing the rule
+## Where the rule lives
 
-A run may change this file only before `init-rules` is run, and must say so on the methodology page. After that, the rule is frozen for the run.
+`scripts/scorecard.py` computes this rule; this file states it. Changing the rule means editing the script, and the methodology page must say so.
 
 ## What the stamp proves
 
-The last line of the copy in the run folder is the `fixed-before-scores` stamp with its UTC time. `init-rules` writes it, and refuses to run if any score file already exists or if the copy already exists. So the stamp shows the rule was set before scoring began and was not stamped again afterwards.
+The last line of the copy in the run folder is the `fixed-before-scores` stamp with its UTC time. `init-rules` writes it, and refuses to run if any score file, any file under `reports/` or `judging/`, or the copy itself already exists. So the stamp shows the rule was set before scoring began and was not stamped again afterwards.
 
 fixed-before-scores: 2026-11-29T13:28:02Z

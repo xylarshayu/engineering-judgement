@@ -19,15 +19,15 @@
 | `@ts-ignore`, `@ts-nocheck`, `@ts-expect-error` per 1,000 TypeScript lines | 0.52 | [script] | typesafety.json per_1000.ts_ignore |
 | Runtime validation libraries | zod, class-validator | [script] | typesafety.json validation_libraries |
 | Typed contract shared by frontend and backend | 1: partly (ops-dashboard/src/types/tracking.ts copied, not imported) | [read] | read |
-| Repos with no test code | 1 (platform-deploy) | [script] | metrics.json tests.test_files |
-| Unit runs that did not finish | 1 (scan-ingest: timed out at 1,200 s waiting for a Kafka broker) | [ran] | runs |
-| Repos with a failing test in a reported run | 1 (tracking-api: 2 tests) | [ran] | runs |
+| Repos with no test code, percent of repos | 25.0 (1 of 4: platform-deploy) | [script] | metrics.json tests.test_files |
+| Unit runs that did not finish, percent of unit runs | 33.3 (1 of 3: scan-ingest timed out at 1,200 s waiting for a Kafka broker) | [ran] | runs |
+| Repos with a failing test, percent of repos with a reported run | 50.0 (1 of 2: tracking-api, 2 tests; scan-ingest did not report) | [ran] | runs |
 | Tests passed, failed, skipped | 2,431 / 2 / 66 (scan-ingest not counted) | [ran] | runs |
 | Typecheck | 1: passes with errors suppressed (ops-dashboard: `strict` off) | [ran] | runs |
-| Lint errors | 18 | [ran] | runs |
-| Format check failures | 7 | [ran] | runs |
-| Test files the runner does not collect | 4 | [ran] | runs |
-| Literal or missing assertions | 11 cases in 40 files read | [read] | read |
+| Lint errors per 1,000 app and test lines | 0.11 (18 / 158,060) | [ran] | runs |
+| Files failing the format check, per 100 app and test files | 0.9 (7 / 779) | [ran] | runs |
+| Test files the runner does not collect, per 100 test files | 1.7 (4 / 236) | [ran] | runs |
+| Literal or missing assertions per 100 test cases read | 2.6 (11 / 420 cases in 40 files read) | [read] | read |
 | Line coverage, weighted by lines | 63.5 (scan-ingest unmeasured) | [ran] | runs |
 | Time and setup to run the suites | 27 min, plus 20 min timed out; scan-ingest needs a Kafka broker the repo does not provision | [ran] | runs |
 | Repos with a CI workflow on the branch read | 100.0 (4 of 4) | [script] | metrics.json ci |

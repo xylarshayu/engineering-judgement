@@ -175,7 +175,7 @@
     },
     {
       "chapter": "Tests run",
-      "label": "Repos with no test code",
+      "label": "Repos with no test code, percent of repos",
       "dir": "down",
       "values": {
         "ledgerloom": 0
@@ -187,7 +187,7 @@
     },
     {
       "chapter": "Tests run",
-      "label": "Unit runs that did not finish",
+      "label": "Unit runs that did not finish, percent of unit runs",
       "dir": "down",
       "values": {
         "ledgerloom": 0
@@ -199,10 +199,10 @@
     },
     {
       "chapter": "Tests run",
-      "label": "Repos with a failing test in a reported run",
+      "label": "Repos with a failing test, percent of repos with a reported run",
       "dir": "down",
       "values": {
-        "ledgerloom": 1
+        "ledgerloom": 50.0
       },
       "threshold": {
         "meets": 0.0,
@@ -224,31 +224,19 @@
     },
     {
       "chapter": "Tests run",
-      "label": "Lint errors",
+      "label": "Lint errors per 1,000 app and test lines",
       "dir": "down",
       "values": {
-        "ledgerloom": 4
+        "ledgerloom": 0.13
       },
       "threshold": {
         "meets": 0.0,
-        "partial": 10.0
+        "partial": 1.0
       }
     },
     {
       "chapter": "Tests run",
-      "label": "Format check failures",
-      "dir": "down",
-      "values": {
-        "ledgerloom": 0
-      },
-      "threshold": {
-        "meets": 0.0,
-        "partial": 5.0
-      }
-    },
-    {
-      "chapter": "Tests run",
-      "label": "Test files the runner does not collect",
+      "label": "Files failing the format check, per 100 app and test files",
       "dir": "down",
       "values": {
         "ledgerloom": 0
@@ -260,10 +248,22 @@
     },
     {
       "chapter": "Tests run",
-      "label": "Literal or missing assertions",
+      "label": "Test files the runner does not collect, per 100 test files",
       "dir": "down",
       "values": {
-        "ledgerloom": 2
+        "ledgerloom": 0
+      },
+      "threshold": {
+        "meets": 0.0,
+        "partial": 2.0
+      }
+    },
+    {
+      "chapter": "Tests run",
+      "label": "Literal or missing assertions per 100 test cases read",
+      "dir": "down",
+      "values": {
+        "ledgerloom": 0.5
       },
       "threshold": {
         "meets": 0.0,
@@ -279,7 +279,7 @@
       },
       "threshold": {
         "meets": 70.0,
-        "partial": 40.0
+        "partial": 50.0
       }
     },
     {

@@ -4,7 +4,7 @@
 |---|---|---|---|
 | App code (lines) | 22,630 (Go 5,150) | [script] | metrics.json totals.<product>.loc.app |
 | Test lines per app line | 0.71 | [script] | metrics.json totals.<product>.loc.test / loc.app |
-| Assertions per test case | 3.1 | [script] | metrics.json totals.<product>.tests |
+| Assertions per test case | 3.1 (app only: no case counter for Go) | [script] | metrics.json totals.<product>.tests |
 | `console.log`, `.debug`, `.info` per 1,000 app lines | 0.23 | [script] | metrics.json signals_per_1000.console_log |
 | Commented-out code lines per 1,000 app lines | 0.86 | [script] | metrics.json signals_per_1000.commented_code |
 | App files of 500 lines or more, per 100 app files | 2.9 (4 / 138) | [script] | metrics.json files_over_500 / files_app |
@@ -19,15 +19,15 @@
 | `@ts-ignore`, `@ts-nocheck`, `@ts-expect-error` per 1,000 TypeScript lines | 0.40 | [script] | typesafety.json per_1000.ts_ignore |
 | Runtime validation libraries | zod | [script] | typesafety.json validation_libraries |
 | Typed contract shared by frontend and backend | 2: one shared source (app/src/sync/proto/ from sync-server/proto/sync.proto) | [read] | read |
-| Repos with no test code | 0 | [script] | metrics.json tests.test_files |
-| Unit runs that did not finish | 0 | [ran] | runs |
-| Repos with a failing test in a reported run | 0 | [ran] | runs |
+| Repos with no test code, percent of repos | 0.0 (0 of 2) | [script] | metrics.json tests.test_files |
+| Unit runs that did not finish, percent of unit runs | 0.0 (0 of 2) | [ran] | runs |
+| Repos with a failing test, percent of repos with a reported run | 0.0 (0 of 2) | [ran] | runs |
 | Tests passed, failed, skipped | 1,377 / 0 / 4 | [ran] | runs |
 | Typecheck | 2: passes | [ran] | runs |
-| Lint errors | 3 | [ran] | runs |
-| Format check failures | 0 | [ran] | runs |
-| Test files the runner does not collect | 0 (app only) [n/a: sync-server, Go lists packages] | [ran] | runs |
-| Literal or missing assertions | 1 case in 40 files read | [read] | read |
+| Lint errors per 1,000 app and test lines | 0.08 (3 / 38,700) | [ran] | runs |
+| Files failing the format check, per 100 app and test files | 0.0 (0 / 235) | [ran] | runs |
+| Test files the runner does not collect, per 100 test files | 0.0 (0 / 71, app only) [n/a: sync-server, Go lists packages] | [ran] | runs |
+| Literal or missing assertions per 100 test cases read | 0.2 (1 / 450 cases in 40 files read) | [read] | read |
 | Line coverage, weighted by lines | 77.3 | [ran] | runs |
 | Time and setup to run the suites | 6 min; no services | [ran] | runs |
 | Repos with a CI workflow on the branch read | 50.0 (1 of 2: no CI in sync-server) | [script] | metrics.json ci |
