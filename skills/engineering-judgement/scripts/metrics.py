@@ -48,8 +48,9 @@ def walk(repo):
             yield os.path.join(dp, f)
 
 
-def code_lines(lines):
+def code_lines(lines, ext):
     kept, in_block = [], False
+    hash_comments, slash_comments = ext == ".py", ext in CODE_EXT - {".py"} | STYLE_EXT
     for line in lines:
         s = line.strip()
         if not s:
@@ -57,10 +58,10 @@ def code_lines(lines):
         if in_block:
             in_block = "*/" not in s
             continue
-        if s.startswith("/*"):
+        if slash_comments and s.startswith("/*"):
             in_block = "*/" not in s
             continue
-        if s.startswith("//") or (s.startswith("#") and not s.startswith("#!")) or s.startswith("*"):
+        if (slash_comments and s.startswith("//")) or (hash_comments and s.startswith("#") and not s.startswith("#!")):
             continue
         kept.append(line)
     return kept
@@ -92,11 +93,14 @@ def scan_dockerfile(text):
 
 
 def gh_runs(slug):
-    r = subprocess.run(["gh", "run", "list", "-R", slug, "--limit", "20", "--json", "conclusion,event,headBranch"],
-                       capture_output=True, text=True)
-    if r.returncode != 0:
-        return None, "gh run list failed: " + (r.stderr.strip().splitlines() or ["no output"])[0]
-    return json.loads(r.stdout or "[]"), None
+    try:
+        r = subprocess.run(["gh", "run", "list", "-R", slug, "--limit", "20", "--json", "conclusion,event,headBranch"],
+                           capture_output=True, text=True)
+        if r.returncode != 0:
+            return None, "gh run list failed: " + (r.stderr.strip().splitlines() or ["no output"])[0]
+        return json.loads(r.stdout or "[]"), None
+    except (OSError, ValueError) as e:
+        return None, f"gh run list failed: {e}"
 
 
 def churn(path):
@@ -133,7 +137,7 @@ def analyze_repo(path, gh_slug=None):
         cat = classify(rel, ext)
         if cat is None:
             continue
-        code = code_lines(lines)
+        code = code_lines(lines, ext)
         n = len(code)
         loc[cat] += n
         if ext in CODE_EXT:

@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 from tests.fixtures.build import FILES, build
 
@@ -129,6 +130,50 @@ class MetricsTest(unittest.TestCase):
         self.assertEqual(r["tests"]["assertions"], 1)
         self.assertEqual(r["loc"]["test"], 5)
 
+    def analyze_files(self, files, **kw):
+        with tempfile.TemporaryDirectory() as d:
+            for rel, text in files.items():
+                os.makedirs(os.path.dirname(os.path.join(d, rel)), exist_ok=True)
+                with open(os.path.join(d, rel), "w") as f:
+                    f.write(text)
+            return metrics.analyze_repo(d, **kw)
+
+    def test_comment_rules_are_per_language(self):
+        r = self.analyze_files({
+            "a.css": "#id { color: red }\n* { margin: 0 }\n/* c */\n",
+            "b.ts": "class A {\n  #priv = 1;\n}\n# not a comment in ts\n",
+            "c.py": "# comment\nx = 1\n",
+        })
+        self.assertEqual(r["loc"]["style"], 2)
+        self.assertEqual(r["loc"]["app"], 5)
+
+    def test_url_is_code_not_commented_code(self):
+        r = self.analyze_files({"app.ts": 'const url = "http://x";\n'})
+        self.assertEqual(r["loc"]["app"], 1)
+        self.assertEqual(r["signals_per_1000"]["commented_code"], 0)
+
+    def test_similar_names_classify_as_app(self):
+        r = self.analyze_files({"src/testing-utils.ts": "export const a = 1;\n", "latest.ts": "export const b = 2;\n"})
+        self.assertEqual((r["loc"]["app"], r["loc"]["test"], r["files_app"]), (2, 0, 2))
+
+    def test_gh_failures_do_not_abort(self):
+        for effect in (FileNotFoundError("gh"), None):
+            with mock.patch("subprocess.run") as run:
+                if effect:
+                    run.side_effect = effect
+                else:
+                    run.return_value = mock.Mock(returncode=0, stdout="not json", stderr="")
+                runs, reason = metrics.gh_runs("o/r")
+            self.assertIsNone(runs)
+            self.assertTrue(reason.startswith("gh run list failed:"))
+
+    def test_gh_slug_reaches_ci(self):
+        with mock.patch("subprocess.run") as run:
+            run.return_value = mock.Mock(returncode=0, stdout='[{"conclusion": "success"}]', stderr="")
+            r = self.analyze_files({}, gh_slug="o/r")
+        self.assertEqual(r["ci"]["runs"], [{"conclusion": "success"}])
+        self.assertIsNone(r["ci"]["runs_reason"])
+
     def test_ci_runs_not_requested(self):
         r = self.repo("ledgerly", "api")
         self.assertIsNone(r["ci"]["runs"])
@@ -152,7 +197,7 @@ class MetricsTest(unittest.TestCase):
         self.assertEqual(self.summary.count("### "), 4)
         self.assertNotIn("—", self.summary)
         self.assertIn("| total |", self.summary)
-        self.assertEqual(len(self.summary.splitlines()[0].split("\n")), 1)
+        self.assertTrue(self.summary.startswith("Size and test counts per repo"))
         self.assertIn("| scratch | 0 |", self.summary)
 
     def test_generated_at(self):
