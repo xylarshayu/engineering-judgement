@@ -1,0 +1,86 @@
+{
+  "generated_at": "2026-11-29T13:56:41+00:00",
+  "engineering": {
+    "verifier": {
+      "ledgerloom": {
+        "codebase_maturity": 7,
+        "organization_coherence": 7,
+        "code_cleanliness": 6,
+        "architecture_fit": 7,
+        "runtime_robustness": 7,
+        "modernity": 7,
+        "security_posture": 6,
+        "operability_observability": 5,
+        "docs_onboarding": 6,
+        "verification_breadth": 6,
+        "verification_honesty": 7,
+        "ci_gating": 6,
+        "test_maintainability": 6
+      }
+    },
+    "judges": [
+      {
+        "ledgerloom": {
+          "codebase_maturity": 7,
+          "organization_coherence": 7,
+          "code_cleanliness": 6,
+          "architecture_fit": 7,
+          "runtime_robustness": 7,
+          "modernity": 7,
+          "security_posture": 5,
+          "operability_observability": 5,
+          "docs_onboarding": 6,
+          "verification_breadth": 6,
+          "verification_honesty": 7,
+          "ci_gating": 6,
+          "test_maintainability": 6
+        }
+      },
+      {
+        "ledgerloom": {
+          "codebase_maturity": 7,
+          "organization_coherence": 7,
+          "code_cleanliness": 6,
+          "architecture_fit": 7,
+          "runtime_robustness": 7,
+          "modernity": 7,
+          "security_posture": 5,
+          "operability_observability": 5,
+          "docs_onboarding": 6,
+          "verification_breadth": 6,
+          "verification_honesty": 6,
+          "ci_gating": 6,
+          "test_maintainability": 6
+        }
+      }
+    ]
+  },
+  "design": {
+    "verifier": {
+      "ledgerloom": {
+        "solution_design": 7,
+        "api_contract_discipline": 8,
+        "type_safety": 7,
+        "structure_and_boundaries": 6,
+        "implementation_quality": 6,
+        "engineering_proportionality": 7,
+        "tech_debt": 6,
+        "problem_solving_novelty": 6
+      }
+    },
+    "judges": [
+      {
+        "ledgerloom": {
+          "solution_design": 7,
+          "api_contract_discipline": 8,
+          "type_safety": 7,
+          "structure_and_boundaries": 6,
+          "implementation_quality": 7,
+          "engineering_proportionality": 7,
+          "tech_debt": 6,
+          "problem_solving_novelty": 6
+        }
+      }
+    ]
+  }
+}

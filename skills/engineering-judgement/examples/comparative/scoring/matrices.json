@@ -1,0 +1,281 @@
+{
+  "generated_at": "2026-11-29T13:50:04+00:00",
+  "engineering": {
+    "verifier": {
+      "billfern": {
+        "codebase_maturity": 7,
+        "organization_coherence": 7,
+        "code_cleanliness": 7,
+        "architecture_fit": 7,
+        "runtime_robustness": 7,
+        "modernity": 7,
+        "security_posture": 4,
+        "operability_observability": 4,
+        "docs_onboarding": 6,
+        "verification_breadth": 7,
+        "verification_honesty": 6,
+        "ci_gating": 6,
+        "test_maintainability": 6
+      },
+      "classmoor": {
+        "codebase_maturity": 5,
+        "organization_coherence": 6,
+        "code_cleanliness": 4,
+        "architecture_fit": 6,
+        "runtime_robustness": 6,
+        "modernity": 4,
+        "security_posture": 8,
+        "operability_observability": 8,
+        "docs_onboarding": 6,
+        "verification_breadth": 4,
+        "verification_honesty": 4,
+        "ci_gating": 6,
+        "test_maintainability": 4
+      },
+      "notewren": {
+        "codebase_maturity": 6,
+        "organization_coherence": 7,
+        "code_cleanliness": 8,
+        "architecture_fit": 7,
+        "runtime_robustness": 7,
+        "modernity": 7,
+        "security_posture": 5,
+        "operability_observability": 3,
+        "docs_onboarding": 7,
+        "verification_breadth": 6,
+        "verification_honesty": 7,
+        "ci_gating": 3,
+        "test_maintainability": 6
+      },
+      "trackfinch": {
+        "codebase_maturity": 7,
+        "organization_coherence": 6,
+        "code_cleanliness": 5,
+        "architecture_fit": 6,
+        "runtime_robustness": 7,
+        "modernity": 8,
+        "security_posture": 5,
+        "operability_observability": 9,
+        "docs_onboarding": 6,
+        "verification_breadth": 7,
+        "verification_honesty": 5,
+        "ci_gating": 8,
+        "test_maintainability": 5
+      }
+    },
+    "judges": [
+      {
+        "billfern": {
+          "codebase_maturity": 7,
+          "organization_coherence": 7,
+          "code_cleanliness": 7,
+          "architecture_fit": 7,
+          "runtime_robustness": 6,
+          "modernity": 7,
+          "security_posture": 4,
+          "operability_observability": 4,
+          "docs_onboarding": 6,
+          "verification_breadth": 7,
+          "verification_honesty": 6,
+          "ci_gating": 6,
+          "test_maintainability": 6
+        },
+        "classmoor": {
+          "codebase_maturity": 5,
+          "organization_coherence": 5,
+          "code_cleanliness": 4,
+          "architecture_fit": 6,
+          "runtime_robustness": 6,
+          "modernity": 4,
+          "security_posture": 8,
+          "operability_observability": 8,
+          "docs_onboarding": 6,
+          "verification_breadth": 4,
+          "verification_honesty": 4,
+          "ci_gating": 5,
+          "test_maintainability": 4
+        },
+        "notewren": {
+          "codebase_maturity": 6,
+          "organization_coherence": 7,
+          "code_cleanliness": 8,
+          "architecture_fit": 7,
+          "runtime_robustness": 7,
+          "modernity": 6,
+          "security_posture": 5,
+          "operability_observability": 3,
+          "docs_onboarding": 7,
+          "verification_breadth": 6,
+          "verification_honesty": 7,
+          "ci_gating": 3,
+          "test_maintainability": 6
+        },
+        "trackfinch": {
+          "codebase_maturity": 7,
+          "organization_coherence": 6,
+          "code_cleanliness": 5,
+          "architecture_fit": 5,
+          "runtime_robustness": 7,
+          "modernity": 8,
+          "security_posture": 5,
+          "operability_observability": 9,
+          "docs_onboarding": 6,
+          "verification_breadth": 7,
+          "verification_honesty": 5,
+          "ci_gating": 8,
+          "test_maintainability": 5
+        }
+      },
+      {
+        "billfern": {
+          "codebase_maturity": 7,
+          "organization_coherence": 8,
+          "code_cleanliness": 7,
+          "architecture_fit": 7,
+          "runtime_robustness": 7,
+          "modernity": 7,
+          "security_posture": 4,
+          "operability_observability": 4,
+          "docs_onboarding": 6,
+          "verification_breadth": 7,
+          "verification_honesty": 7,
+          "ci_gating": 6,
+          "test_maintainability": 6
+        },
+        "classmoor": {
+          "codebase_maturity": 5,
+          "organization_coherence": 6,
+          "code_cleanliness": 4,
+          "architecture_fit": 6,
+          "runtime_robustness": 6,
+          "modernity": 4,
+          "security_posture": 8,
+          "operability_observability": 8,
+          "docs_onboarding": 6,
+          "verification_breadth": 5,
+          "verification_honesty": 4,
+          "ci_gating": 6,
+          "test_maintainability": 4
+        },
+        "notewren": {
+          "codebase_maturity": 6,
+          "organization_coherence": 7,
+          "code_cleanliness": 8,
+          "architecture_fit": 7,
+          "runtime_robustness": 7,
+          "modernity": 7,
+          "security_posture": 5,
+          "operability_observability": 3,
+          "docs_onboarding": 7,
+          "verification_breadth": 6,
+          "verification_honesty": 7,
+          "ci_gating": 3,
+          "test_maintainability": 6
+        },
+        "trackfinch": {
+          "codebase_maturity": 7,
+          "organization_coherence": 6,
+          "code_cleanliness": 5,
+          "architecture_fit": 6,
+          "runtime_robustness": 7,
+          "modernity": 8,
+          "security_posture": 5,
+          "operability_observability": 9,
+          "docs_onboarding": 6,
+          "verification_breadth": 6,
+          "verification_honesty": 5,
+          "ci_gating": 8,
+          "test_maintainability": 3
+        }
+      }
+    ]
+  },
+  "design": {
+    "verifier": {
+      "billfern": {
+        "solution_design": 7,
+        "api_contract_discipline": 8,
+        "type_safety": 8,
+        "structure_and_boundaries": 7,
+        "implementation_quality": 7,
+        "engineering_proportionality": 6,
+        "tech_debt": 6,
+        "problem_solving_novelty": 5
+      },
+      "classmoor": {
+        "solution_design": 5,
+        "api_contract_discipline": 5,
+        "type_safety": 3,
+        "structure_and_boundaries": 5,
+        "implementation_quality": 5,
+        "engineering_proportionality": 6,
+        "tech_debt": 4,
+        "problem_solving_novelty": 5
+      },
+      "notewren": {
+        "solution_design": 8,
+        "api_contract_discipline": 6,
+        "type_safety": 7,
+        "structure_and_boundaries": 7,
+        "implementation_quality": 7,
+        "engineering_proportionality": 7,
+        "tech_debt": 6,
+        "problem_solving_novelty": 9
+      },
+      "trackfinch": {
+        "solution_design": 6,
+        "api_contract_discipline": 6,
+        "type_safety": 6,
+        "structure_and_boundaries": 5,
+        "implementation_quality": 6,
+        "engineering_proportionality": 4,
+        "tech_debt": 5,
+        "problem_solving_novelty": 6
+      }
+    },
+    "judges": [
+      {
+        "billfern": {
+          "solution_design": 7,
+          "api_contract_discipline": 8,
+          "type_safety": 8,
+          "structure_and_boundaries": 7,
+          "implementation_quality": 7,
+          "engineering_proportionality": 6,
+          "tech_debt": 5,
+          "problem_solving_novelty": 5
+        },
+        "classmoor": {
+          "solution_design": 5,
+          "api_contract_discipline": 5,
+          "type_safety": 3,
+          "structure_and_boundaries": 5,
+          "implementation_quality": 6,
+          "engineering_proportionality": 6,
+          "tech_debt": 4,
+          "problem_solving_novelty": 5
+        },
+        "notewren": {
+          "solution_design": 8,
+          "api_contract_discipline": 6,
+          "type_safety": 7,
+          "structure_and_boundaries": 6,
+          "implementation_quality": 7,
+          "engineering_proportionality": 7,
+          "tech_debt": 6,
+          "problem_solving_novelty": 7
+        },
+        "trackfinch": {
+          "solution_design": 6,
+          "api_contract_discipline": 6,
+          "type_safety": 6,
+          "structure_and_boundaries": 5,
+          "implementation_quality": 6,
+          "engineering_proportionality": 4,
+          "tech_debt": 5,
+          "problem_solving_novelty": 6
+        }
+      }
+    ]
+  }
+}

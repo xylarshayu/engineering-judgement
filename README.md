@@ -23,9 +23,19 @@ The agent asks before installing any dependencies, runs the stages, and stops wh
 
 ## The three pages
 
-- **Methodology.** Repos, branches and commits, which model did each job, how each score was challenged, the fairness rules and the limits. It states no result, so it can be read and judged before the results are seen.
-- **Engineering Facts.** Facts only, no judgement: code size and habits, type safety, tests actually run (counts, failures, coverage, what it took to run them), CI and merge gating, security and platform. Every cell is tagged `[read]`, `[ran]`, `[script]` or `[inferred]`, every row says whether higher or lower is better, and a final chapter scores the rows by a stated mechanical rule.
-- **Engineering Health.** The judged result: 13 engineering-system dimensions and 8 design dimensions on a calibrated 1 to 10 scale, the hardest problems and how well each is solved, proportionality, each product's best and worst, first fixes, and an appendix from which every cell can be recomputed.
+Screenshots from the synthetic [comparative example](skills/engineering-judgement/examples/comparative/); there is also a [solo example](skills/engineering-judgement/examples/solo/).
+
+**Methodology.** How the run was done, stating no result, so it can be judged before the results are seen.
+
+![Methodology page](docs/images/methodology.png)
+
+**Engineering Facts.** Counted, run and read facts only, each tagged with its source, plus one mechanically computed score.
+
+![Engineering Facts page](docs/images/facts.png)
+
+**Engineering Health.** The judged result on 21 calibrated dimensions, with every cell recomputable from the appendix.
+
+![Engineering Health page](docs/images/health.png)
 
 ## Why it can be trusted
 

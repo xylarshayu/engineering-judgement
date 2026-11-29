@@ -1,0 +1,40 @@
+{
+  "generated_at": "2026-11-29T13:56:41+00:00",
+  "engineering": {
+    "ledgerloom": {
+      "architecture_fit": 7,
+      "ci_gating": 6,
+      "code_cleanliness": 6,
+      "codebase_maturity": 7,
+      "docs_onboarding": 6,
+      "modernity": 7,
+      "operability_observability": 5,
+      "organization_coherence": 7,
+      "runtime_robustness": 7,
+      "security_posture": 5,
+      "test_maintainability": 6,
+      "verification_breadth": 6,
+      "verification_honesty": 7
+    }
+  },
+  "design": {
+    "ledgerloom": {
+      "api_contract_discipline": 8.0,
+      "engineering_proportionality": 7.0,
+      "implementation_quality": 6.5,
+      "problem_solving_novelty": 6.0,
+      "solution_design": 7.0,
+      "structure_and_boundaries": 6.0,
+      "tech_debt": 6.0,
+      "type_safety": 7.0
+    }
+  },
+  "means": {
+    "ledgerloom": {
+      "engineering": 6.31,
+      "design": 6.69,
+      "combined": 6.5
+    }
+  },
+  "disagreements": []
+}

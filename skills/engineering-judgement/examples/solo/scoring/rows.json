@@ -1,0 +1,513 @@
+{
+  "generated_at": "2026-11-29T13:56:41+00:00",
+  "products": [
+    "ledgerloom"
+  ],
+  "rows": [
+    {
+      "chapter": "Code size and habits",
+      "label": "Test lines per app line",
+      "dir": "up",
+      "values": {
+        "ledgerloom": 0.61
+      },
+      "threshold": {
+        "meets": 0.5,
+        "partial": 0.2
+      }
+    },
+    {
+      "chapter": "Code size and habits",
+      "label": "`console.log`, `.debug`, `.info` per 1,000 app lines",
+      "dir": "down",
+      "values": {
+        "ledgerloom": 0.8
+      },
+      "threshold": {
+        "meets": 1.0,
+        "partial": 5.0
+      }
+    },
+    {
+      "chapter": "Code size and habits",
+      "label": "Commented-out code lines per 1,000 app lines",
+      "dir": "down",
+      "values": {
+        "ledgerloom": 2.4
+      },
+      "threshold": {
+        "meets": 1.0,
+        "partial": 5.0
+      }
+    },
+    {
+      "chapter": "Code size and habits",
+      "label": "App files of 500 lines or more, per 100 app files",
+      "dir": "down",
+      "values": {
+        "ledgerloom": 3.1
+      },
+      "threshold": {
+        "meets": 2.0,
+        "partial": 5.0
+      }
+    },
+    {
+      "chapter": "Code size and habits",
+      "label": "`eslint-disable` per 1,000 app lines",
+      "dir": "down",
+      "values": {
+        "ledgerloom": 0.4
+      },
+      "threshold": {
+        "meets": 1.0,
+        "partial": 3.0
+      }
+    },
+    {
+      "chapter": "Code size and habits",
+      "label": "Empty `catch {}` per 1,000 app lines",
+      "dir": "down",
+      "values": {
+        "ledgerloom": 0.3
+      },
+      "threshold": {
+        "meets": 0.0,
+        "partial": 1.0
+      }
+    },
+    {
+      "chapter": "Type safety",
+      "label": "TypeScript share of JS and TS lines",
+      "dir": "up",
+      "values": {
+        "ledgerloom": 100.0
+      },
+      "threshold": {
+        "meets": 95.0,
+        "partial": 70.0
+      }
+    },
+    {
+      "chapter": "Type safety",
+      "label": "`as any` per 1,000 TypeScript lines",
+      "dir": "down",
+      "values": {
+        "ledgerloom": 0.6
+      },
+      "threshold": {
+        "meets": 1.0,
+        "partial": 5.0
+      }
+    },
+    {
+      "chapter": "Type safety",
+      "label": "`: any`, `<any>`, `any[]` per 1,000 TypeScript lines",
+      "dir": "down",
+      "values": {
+        "ledgerloom": 3.2
+      },
+      "threshold": {
+        "meets": 2.0,
+        "partial": 10.0
+      }
+    },
+    {
+      "chapter": "Type safety",
+      "label": "`as unknown as` per 1,000 TypeScript lines",
+      "dir": "down",
+      "values": {
+        "ledgerloom": 0.4
+      },
+      "threshold": {
+        "meets": 0.5,
+        "partial": 2.0
+      }
+    },
+    {
+      "chapter": "Type safety",
+      "label": "`as never` per 1,000 TypeScript lines",
+      "dir": "down",
+      "values": {
+        "ledgerloom": 0.0
+      },
+      "threshold": {
+        "meets": 0.0,
+        "partial": 1.0
+      }
+    },
+    {
+      "chapter": "Type safety",
+      "label": "Non-null assertion `!` per 1,000 TypeScript lines",
+      "dir": "down",
+      "values": {
+        "ledgerloom": 5.7
+      },
+      "threshold": {
+        "meets": 2.0,
+        "partial": 10.0
+      }
+    },
+    {
+      "chapter": "Type safety",
+      "label": "`@ts-ignore`, `@ts-nocheck`, `@ts-expect-error` per 1,000 TypeScript lines",
+      "dir": "down",
+      "values": {
+        "ledgerloom": 0.2
+      },
+      "threshold": {
+        "meets": 0.5,
+        "partial": 2.0
+      }
+    },
+    {
+      "chapter": "Type safety",
+      "label": "Typed contract shared by frontend and backend",
+      "dir": "up",
+      "values": {
+        "ledgerloom": 2
+      },
+      "grade": "none=0, partly shared=1, one shared source of types=2",
+      "threshold": {
+        "meets": 2.0,
+        "partial": 1.0
+      }
+    },
+    {
+      "chapter": "Tests run",
+      "label": "Repos with no test code",
+      "dir": "down",
+      "values": {
+        "ledgerloom": 0
+      },
+      "threshold": {
+        "meets": 0.0,
+        "partial": 0.0
+      }
+    },
+    {
+      "chapter": "Tests run",
+      "label": "Unit runs that did not finish",
+      "dir": "down",
+      "values": {
+        "ledgerloom": 0
+      },
+      "threshold": {
+        "meets": 0.0,
+        "partial": 0.0
+      }
+    },
+    {
+      "chapter": "Tests run",
+      "label": "Repos with a failing test in a reported run",
+      "dir": "down",
+      "values": {
+        "ledgerloom": 1
+      },
+      "threshold": {
+        "meets": 0.0,
+        "partial": 0.0
+      }
+    },
+    {
+      "chapter": "Tests run",
+      "label": "Typecheck",
+      "dir": "up",
+      "values": {
+        "ledgerloom": 2
+      },
+      "grade": "fails=0, passes with errors suppressed=1, passes=2",
+      "threshold": {
+        "meets": 2.0,
+        "partial": 1.0
+      }
+    },
+    {
+      "chapter": "Tests run",
+      "label": "Lint errors",
+      "dir": "down",
+      "values": {
+        "ledgerloom": 4
+      },
+      "threshold": {
+        "meets": 0.0,
+        "partial": 10.0
+      }
+    },
+    {
+      "chapter": "Tests run",
+      "label": "Format check failures",
+      "dir": "down",
+      "values": {
+        "ledgerloom": 0
+      },
+      "threshold": {
+        "meets": 0.0,
+        "partial": 5.0
+      }
+    },
+    {
+      "chapter": "Tests run",
+      "label": "Test files the runner does not collect",
+      "dir": "down",
+      "values": {
+        "ledgerloom": 0
+      },
+      "threshold": {
+        "meets": 0.0,
+        "partial": 2.0
+      }
+    },
+    {
+      "chapter": "Tests run",
+      "label": "Literal or missing assertions",
+      "dir": "down",
+      "values": {
+        "ledgerloom": 2
+      },
+      "threshold": {
+        "meets": 0.0,
+        "partial": 3.0
+      }
+    },
+    {
+      "chapter": "Tests run",
+      "label": "Line coverage, weighted by lines",
+      "dir": "up",
+      "values": {
+        "ledgerloom": 66.2
+      },
+      "threshold": {
+        "meets": 70.0,
+        "partial": 40.0
+      }
+    },
+    {
+      "chapter": "CI and gating",
+      "label": "Repos with a CI workflow on the branch read",
+      "dir": "up",
+      "values": {
+        "ledgerloom": 100.0
+      },
+      "threshold": {
+        "meets": 100.0,
+        "partial": 50.0
+      }
+    },
+    {
+      "chapter": "CI and gating",
+      "label": "Required checks and reviews before merge",
+      "dir": "up",
+      "values": {
+        "ledgerloom": 1
+      },
+      "grade": "none=0, checks or reviews=1, both=2",
+      "threshold": {
+        "meets": 2.0,
+        "partial": 1.0
+      }
+    },
+    {
+      "chapter": "Security and platform",
+      "label": "Caller identity checked by the server in every service",
+      "dir": "up",
+      "values": {
+        "ledgerloom": 2
+      },
+      "grade": "no=0, some services=1, every service=2",
+      "threshold": {
+        "meets": 2.0,
+        "partial": 1.0
+      }
+    },
+    {
+      "chapter": "Security and platform",
+      "label": "Where the frontend keeps the access token",
+      "dir": "up",
+      "values": {
+        "ledgerloom": null
+      },
+      "grade": "script-readable storage=0, mixed=1, http-only cookie or memory=2",
+      "threshold": {
+        "meets": 2.0,
+        "partial": 1.0
+      }
+    },
+    {
+      "chapter": "Security and platform",
+      "label": "Source of the tenant or account ID",
+      "dir": "up",
+      "values": {
+        "ledgerloom": 2
+      },
+      "grade": "client-supplied=0, mixed=1, taken from the verified identity=2",
+      "threshold": {
+        "meets": 2.0,
+        "partial": 1.0
+      }
+    },
+    {
+      "chapter": "Security and platform",
+      "label": "Data isolation enforced below the application",
+      "dir": "up",
+      "values": {
+        "ledgerloom": 1
+      },
+      "grade": "application filters only=0, partly=1, enforced in the database or storage layer=2",
+      "threshold": {
+        "meets": 2.0,
+        "partial": 1.0
+      }
+    },
+    {
+      "chapter": "Security and platform",
+      "label": "Routes that change or expose data without authentication",
+      "dir": "down",
+      "values": {
+        "ledgerloom": 0
+      },
+      "threshold": {
+        "meets": 0.0,
+        "partial": 1.0
+      }
+    },
+    {
+      "chapter": "Security and platform",
+      "label": "Production env file copied into the image",
+      "dir": "down",
+      "values": {
+        "ledgerloom": 0
+      },
+      "threshold": {
+        "meets": 0.0,
+        "partial": 0.0
+      }
+    },
+    {
+      "chapter": "Security and platform",
+      "label": "Committed env file",
+      "dir": "down",
+      "values": {
+        "ledgerloom": 0
+      },
+      "threshold": {
+        "meets": 0.0,
+        "partial": 0.0
+      }
+    },
+    {
+      "chapter": "Security and platform",
+      "label": "Key material or secret in source or frontend bundle",
+      "dir": "down",
+      "values": {
+        "ledgerloom": 0
+      },
+      "threshold": {
+        "meets": 0.0,
+        "partial": 0.0
+      }
+    },
+    {
+      "chapter": "Security and platform",
+      "label": "Secrets mounted from a secret store",
+      "dir": "up",
+      "values": {
+        "ledgerloom": 1
+      },
+      "grade": "no=0, partly=1, yes=2",
+      "threshold": {
+        "meets": 2.0,
+        "partial": 1.0
+      }
+    },
+    {
+      "chapter": "Security and platform",
+      "label": "Credentials or identifiers written to logs",
+      "dir": "down",
+      "values": {
+        "ledgerloom": 1
+      },
+      "threshold": {
+        "meets": 0.0,
+        "partial": 1.0
+      }
+    },
+    {
+      "chapter": "Security and platform",
+      "label": "Rate limiting",
+      "dir": "up",
+      "values": {
+        "ledgerloom": 1
+      },
+      "grade": "none=0, some entry points=1, all public entry points=2",
+      "threshold": {
+        "meets": 2.0,
+        "partial": 1.0
+      }
+    },
+    {
+      "chapter": "Security and platform",
+      "label": "Network policy in the repos",
+      "dir": "up",
+      "values": {
+        "ledgerloom": 0
+      },
+      "grade": "none=0, partial=1, default-deny with allow rules=2",
+      "threshold": {
+        "meets": 2.0,
+        "partial": 1.0
+      }
+    },
+    {
+      "chapter": "Security and platform",
+      "label": "Deployment manifests that run as non-root with a read-only root filesystem",
+      "dir": "up",
+      "values": {
+        "ledgerloom": 1
+      },
+      "grade": "neither=0, one of the two=1, both=2",
+      "threshold": {
+        "meets": 2.0,
+        "partial": 1.0
+      }
+    },
+    {
+      "chapter": "Security and platform",
+      "label": "Liveness and readiness probes",
+      "dir": "up",
+      "values": {
+        "ledgerloom": 2
+      },
+      "grade": "none=0, one kind=1, both=2",
+      "threshold": {
+        "meets": 2.0,
+        "partial": 1.0
+      }
+    },
+    {
+      "chapter": "Security and platform",
+      "label": "Dependency install without a lockfile in Dockerfiles",
+      "dir": "down",
+      "values": {
+        "ledgerloom": 0
+      },
+      "threshold": {
+        "meets": 0.0,
+        "partial": 1.0
+      }
+    },
+    {
+      "chapter": "Security and platform",
+      "label": "Metrics, tracing, alerts",
+      "dir": "up",
+      "values": {
+        "ledgerloom": 1
+      },
+      "grade": "none=0, one or two of the three=1, all three=2",
+      "threshold": {
+        "meets": 2.0,
+        "partial": 1.0
+      }
+    }
+  ]
+}

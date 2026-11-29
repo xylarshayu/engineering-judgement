@@ -1,0 +1,702 @@
+{
+  "mode": "comparative",
+  "chapters": {
+    "Code size and habits": {
+      "billfern": 6.67,
+      "classmoor": 1.67,
+      "notewren": 7.78,
+      "trackfinch": 3.89
+    },
+    "Type safety": {
+      "billfern": 9.17,
+      "classmoor": 0.0,
+      "notewren": 6.25,
+      "trackfinch": 4.58
+    },
+    "Tests run": {
+      "billfern": 6.88,
+      "classmoor": 1.46,
+      "notewren": 8.54,
+      "trackfinch": 3.12
+    },
+    "CI and gating": {
+      "billfern": 5.0,
+      "classmoor": 5.0,
+      "notewren": 0.0,
+      "trackfinch": 10.0
+    },
+    "Security and platform": {
+      "billfern": 4.62,
+      "classmoor": 7.44,
+      "notewren": 3.85,
+      "trackfinch": 4.1
+    }
+  },
+  "overall": {
+    "billfern": 6.46,
+    "classmoor": 3.11,
+    "notewren": 5.28,
+    "trackfinch": 5.14
+  },
+  "used": [
+    {
+      "chapter": "Code size and habits",
+      "label": "Test lines per app line",
+      "dir": "up",
+      "values": {
+        "billfern": 0.92,
+        "classmoor": 0.38,
+        "notewren": 0.71,
+        "trackfinch": 0.64
+      },
+      "points": {
+        "billfern": 3,
+        "classmoor": 0,
+        "notewren": 2,
+        "trackfinch": 1
+      }
+    },
+    {
+      "chapter": "Code size and habits",
+      "label": "`console.log`, `.debug`, `.info` per 1,000 app lines",
+      "dir": "down",
+      "values": {
+        "billfern": 0.41,
+        "classmoor": 3.82,
+        "notewren": 0.23,
+        "trackfinch": 1.12
+      },
+      "points": {
+        "billfern": 2,
+        "classmoor": 0,
+        "notewren": 3,
+        "trackfinch": 1
+      }
+    },
+    {
+      "chapter": "Code size and habits",
+      "label": "Commented-out code lines per 1,000 app lines",
+      "dir": "down",
+      "values": {
+        "billfern": 1.2,
+        "classmoor": 4.61,
+        "notewren": 0.86,
+        "trackfinch": 2.3
+      },
+      "points": {
+        "billfern": 2,
+        "classmoor": 0,
+        "notewren": 3,
+        "trackfinch": 1
+      }
+    },
+    {
+      "chapter": "Code size and habits",
+      "label": "App files of 500 lines or more, per 100 app files",
+      "dir": "down",
+      "values": {
+        "billfern": 1.8,
+        "classmoor": 1.2,
+        "notewren": 2.9,
+        "trackfinch": 3.5
+      },
+      "points": {
+        "billfern": 2,
+        "classmoor": 3,
+        "notewren": 1,
+        "trackfinch": 0
+      }
+    },
+    {
+      "chapter": "Code size and habits",
+      "label": "`eslint-disable` per 1,000 app lines",
+      "dir": "down",
+      "values": {
+        "billfern": 1.48,
+        "classmoor": 2.94,
+        "notewren": 1.37,
+        "trackfinch": 0.83
+      },
+      "points": {
+        "billfern": 1,
+        "classmoor": 0,
+        "notewren": 2,
+        "trackfinch": 3
+      }
+    },
+    {
+      "chapter": "Code size and habits",
+      "label": "Empty `catch {}` per 1,000 app lines",
+      "dir": "down",
+      "values": {
+        "billfern": 0.1,
+        "classmoor": 0.68,
+        "notewren": 0.0,
+        "trackfinch": 0.21
+      },
+      "points": {
+        "billfern": 2,
+        "classmoor": 0,
+        "notewren": 3,
+        "trackfinch": 1
+      }
+    },
+    {
+      "chapter": "Type safety",
+      "label": "TypeScript share of JS and TS lines",
+      "dir": "up",
+      "values": {
+        "billfern": 99.2,
+        "classmoor": 58.4,
+        "notewren": 97.6,
+        "trackfinch": 94.1
+      },
+      "points": {
+        "billfern": 3,
+        "classmoor": 0,
+        "notewren": 2,
+        "trackfinch": 1
+      }
+    },
+    {
+      "chapter": "Type safety",
+      "label": "`as any` per 1,000 TypeScript lines",
+      "dir": "down",
+      "values": {
+        "billfern": 0.31,
+        "classmoor": 6.84,
+        "notewren": 0.92,
+        "trackfinch": 1.73
+      },
+      "points": {
+        "billfern": 3,
+        "classmoor": 0,
+        "notewren": 2,
+        "trackfinch": 1
+      }
+    },
+    {
+      "chapter": "Type safety",
+      "label": "`: any`, `<any>`, `any[]` per 1,000 TypeScript lines",
+      "dir": "down",
+      "values": {
+        "billfern": 1.12,
+        "classmoor": 14.2,
+        "notewren": 2.41,
+        "trackfinch": 3.86
+      },
+      "points": {
+        "billfern": 3,
+        "classmoor": 0,
+        "notewren": 2,
+        "trackfinch": 1
+      }
+    },
+    {
+      "chapter": "Type safety",
+      "label": "`as unknown as` per 1,000 TypeScript lines",
+      "dir": "down",
+      "values": {
+        "billfern": 0.22,
+        "classmoor": 1.94,
+        "notewren": 0.61,
+        "trackfinch": 0.38
+      },
+      "points": {
+        "billfern": 3,
+        "classmoor": 0,
+        "notewren": 1,
+        "trackfinch": 2
+      }
+    },
+    {
+      "chapter": "Type safety",
+      "label": "`as never` per 1,000 TypeScript lines",
+      "dir": "down",
+      "values": {
+        "billfern": 0.0,
+        "classmoor": 0.31,
+        "notewren": 0.0,
+        "trackfinch": 0.12
+      },
+      "points": {
+        "billfern": 2.5,
+        "classmoor": 0,
+        "notewren": 2.5,
+        "trackfinch": 1
+      }
+    },
+    {
+      "chapter": "Type safety",
+      "label": "Non-null assertion `!` per 1,000 TypeScript lines",
+      "dir": "down",
+      "values": {
+        "billfern": 2.84,
+        "classmoor": 9.62,
+        "notewren": 4.13,
+        "trackfinch": 1.91
+      },
+      "points": {
+        "billfern": 2,
+        "classmoor": 0,
+        "notewren": 1,
+        "trackfinch": 3
+      }
+    },
+    {
+      "chapter": "Type safety",
+      "label": "`@ts-ignore`, `@ts-nocheck`, `@ts-expect-error` per 1,000 TypeScript lines",
+      "dir": "down",
+      "values": {
+        "billfern": 0.09,
+        "classmoor": 3.18,
+        "notewren": 0.4,
+        "trackfinch": 0.52
+      },
+      "points": {
+        "billfern": 3,
+        "classmoor": 0,
+        "notewren": 2,
+        "trackfinch": 1
+      }
+    },
+    {
+      "chapter": "Type safety",
+      "label": "Typed contract shared by frontend and backend",
+      "dir": "up",
+      "values": {
+        "billfern": 2,
+        "classmoor": 0,
+        "notewren": 2,
+        "trackfinch": 1
+      },
+      "grade": "none=0, partly shared=1, one shared source of types=2",
+      "points": {
+        "billfern": 2.5,
+        "classmoor": 0,
+        "notewren": 2.5,
+        "trackfinch": 1
+      }
+    },
+    {
+      "chapter": "Tests run",
+      "label": "Repos with no test code",
+      "dir": "down",
+      "values": {
+        "billfern": 0,
+        "classmoor": 1,
+        "notewren": 0,
+        "trackfinch": 1
+      },
+      "points": {
+        "billfern": 2.5,
+        "classmoor": 0.5,
+        "notewren": 2.5,
+        "trackfinch": 0.5
+      }
+    },
+    {
+      "chapter": "Tests run",
+      "label": "Unit runs that did not finish",
+      "dir": "down",
+      "values": {
+        "billfern": 0,
+        "classmoor": 0,
+        "notewren": 0,
+        "trackfinch": 1
+      },
+      "points": {
+        "billfern": 2.0,
+        "classmoor": 2.0,
+        "notewren": 2.0,
+        "trackfinch": 0
+      }
+    },
+    {
+      "chapter": "Tests run",
+      "label": "Repos with a failing test in a reported run",
+      "dir": "down",
+      "values": {
+        "billfern": 1,
+        "classmoor": 1,
+        "notewren": 0,
+        "trackfinch": 1
+      },
+      "points": {
+        "billfern": 1.0,
+        "classmoor": 1.0,
+        "notewren": 3,
+        "trackfinch": 1.0
+      }
+    },
+    {
+      "chapter": "Tests run",
+      "label": "Typecheck",
+      "dir": "up",
+      "values": {
+        "billfern": 2,
+        "classmoor": 0,
+        "notewren": 2,
+        "trackfinch": 1
+      },
+      "grade": "fails=0, passes with errors suppressed=1, passes=2",
+      "points": {
+        "billfern": 2.5,
+        "classmoor": 0,
+        "notewren": 2.5,
+        "trackfinch": 1
+      }
+    },
+    {
+      "chapter": "Tests run",
+      "label": "Lint errors",
+      "dir": "down",
+      "values": {
+        "billfern": 0,
+        "classmoor": 212,
+        "notewren": 3,
+        "trackfinch": 18
+      },
+      "points": {
+        "billfern": 3,
+        "classmoor": 0,
+        "notewren": 2,
+        "trackfinch": 1
+      }
+    },
+    {
+      "chapter": "Tests run",
+      "label": "Format check failures",
+      "dir": "down",
+      "values": {
+        "billfern": 0,
+        "classmoor": 64,
+        "notewren": 0,
+        "trackfinch": 7
+      },
+      "points": {
+        "billfern": 2.5,
+        "classmoor": 0,
+        "notewren": 2.5,
+        "trackfinch": 1
+      }
+    },
+    {
+      "chapter": "Tests run",
+      "label": "Literal or missing assertions",
+      "dir": "down",
+      "values": {
+        "billfern": 12,
+        "classmoor": 17,
+        "notewren": 1,
+        "trackfinch": 11
+      },
+      "points": {
+        "billfern": 1,
+        "classmoor": 0,
+        "notewren": 3,
+        "trackfinch": 2
+      }
+    },
+    {
+      "chapter": "Tests run",
+      "label": "Line coverage, weighted by lines",
+      "dir": "up",
+      "values": {
+        "billfern": 74.6,
+        "classmoor": 41.2,
+        "notewren": 77.3,
+        "trackfinch": 63.5
+      },
+      "points": {
+        "billfern": 2,
+        "classmoor": 0,
+        "notewren": 3,
+        "trackfinch": 1
+      }
+    },
+    {
+      "chapter": "CI and gating",
+      "label": "Repos with a CI workflow on the branch read",
+      "dir": "up",
+      "values": {
+        "billfern": 66.7,
+        "classmoor": 66.7,
+        "notewren": 50.0,
+        "trackfinch": 100.0
+      },
+      "points": {
+        "billfern": 1.5,
+        "classmoor": 1.5,
+        "notewren": 0,
+        "trackfinch": 3
+      }
+    },
+    {
+      "chapter": "CI and gating",
+      "label": "Required checks and reviews before merge",
+      "dir": "up",
+      "values": {
+        "billfern": 1,
+        "classmoor": 1,
+        "notewren": 0,
+        "trackfinch": 2
+      },
+      "grade": "none=0, checks or reviews=1, both=2",
+      "points": {
+        "billfern": 1.5,
+        "classmoor": 1.5,
+        "notewren": 0,
+        "trackfinch": 3
+      }
+    },
+    {
+      "chapter": "Security and platform",
+      "label": "Caller identity checked by the server in every service",
+      "dir": "up",
+      "values": {
+        "billfern": 2,
+        "classmoor": 2,
+        "notewren": 1,
+        "trackfinch": 1
+      },
+      "grade": "no=0, some services=1, every service=2",
+      "points": {
+        "billfern": 2.5,
+        "classmoor": 2.5,
+        "notewren": 0.5,
+        "trackfinch": 0.5
+      }
+    },
+    {
+      "chapter": "Security and platform",
+      "label": "Where the frontend keeps the access token",
+      "dir": "up",
+      "values": {
+        "billfern": 0,
+        "classmoor": 2,
+        "notewren": 2,
+        "trackfinch": 1
+      },
+      "grade": "script-readable storage=0, mixed=1, http-only cookie or memory=2",
+      "points": {
+        "billfern": 0,
+        "classmoor": 2.5,
+        "notewren": 2.5,
+        "trackfinch": 1
+      }
+    },
+    {
+      "chapter": "Security and platform",
+      "label": "Source of the tenant or account ID",
+      "dir": "up",
+      "values": {
+        "billfern": 2,
+        "classmoor": 2,
+        "notewren": 2,
+        "trackfinch": 1
+      },
+      "grade": "client-supplied=0, mixed=1, taken from the verified identity=2",
+      "points": {
+        "billfern": 2.0,
+        "classmoor": 2.0,
+        "notewren": 2.0,
+        "trackfinch": 0
+      }
+    },
+    {
+      "chapter": "Security and platform",
+      "label": "Data isolation enforced below the application",
+      "dir": "up",
+      "values": {
+        "billfern": 0,
+        "classmoor": 2,
+        "notewren": 1,
+        "trackfinch": 0
+      },
+      "grade": "application filters only=0, partly=1, enforced in the database or storage layer=2",
+      "points": {
+        "billfern": 0.5,
+        "classmoor": 3,
+        "notewren": 2,
+        "trackfinch": 0.5
+      }
+    },
+    {
+      "chapter": "Security and platform",
+      "label": "Routes that change or expose data without authentication",
+      "dir": "down",
+      "values": {
+        "billfern": 1,
+        "classmoor": 0,
+        "notewren": 1,
+        "trackfinch": 2
+      },
+      "points": {
+        "billfern": 1.5,
+        "classmoor": 3,
+        "notewren": 1.5,
+        "trackfinch": 0
+      }
+    },
+    {
+      "chapter": "Security and platform",
+      "label": "Production env file copied into the image",
+      "dir": "down",
+      "values": {
+        "billfern": 0,
+        "classmoor": 0,
+        "notewren": 0,
+        "trackfinch": 1
+      },
+      "points": {
+        "billfern": 2.0,
+        "classmoor": 2.0,
+        "notewren": 2.0,
+        "trackfinch": 0
+      }
+    },
+    {
+      "chapter": "Security and platform",
+      "label": "Committed env file",
+      "dir": "down",
+      "values": {
+        "billfern": 0,
+        "classmoor": 1,
+        "notewren": 1,
+        "trackfinch": 0
+      },
+      "points": {
+        "billfern": 2.5,
+        "classmoor": 0.5,
+        "notewren": 0.5,
+        "trackfinch": 2.5
+      }
+    },
+    {
+      "chapter": "Security and platform",
+      "label": "Secrets mounted from a secret store",
+      "dir": "up",
+      "values": {
+        "billfern": 1,
+        "classmoor": 2,
+        "notewren": 0,
+        "trackfinch": 2
+      },
+      "grade": "no=0, partly=1, yes=2",
+      "points": {
+        "billfern": 1,
+        "classmoor": 2.5,
+        "notewren": 0,
+        "trackfinch": 2.5
+      }
+    },
+    {
+      "chapter": "Security and platform",
+      "label": "Credentials or identifiers written to logs",
+      "dir": "down",
+      "values": {
+        "billfern": 0,
+        "classmoor": 1,
+        "notewren": 0,
+        "trackfinch": 2
+      },
+      "points": {
+        "billfern": 2.5,
+        "classmoor": 1,
+        "notewren": 2.5,
+        "trackfinch": 0
+      }
+    },
+    {
+      "chapter": "Security and platform",
+      "label": "Rate limiting",
+      "dir": "up",
+      "values": {
+        "billfern": 0,
+        "classmoor": 2,
+        "notewren": 1,
+        "trackfinch": 2
+      },
+      "grade": "none=0, some entry points=1, all public entry points=2",
+      "points": {
+        "billfern": 0,
+        "classmoor": 2.5,
+        "notewren": 1,
+        "trackfinch": 2.5
+      }
+    },
+    {
+      "chapter": "Security and platform",
+      "label": "Network policy in the repos",
+      "dir": "up",
+      "values": {
+        "billfern": 0,
+        "classmoor": 2,
+        "notewren": 0,
+        "trackfinch": 1
+      },
+      "grade": "none=0, partial=1, default-deny with allow rules=2",
+      "points": {
+        "billfern": 0.5,
+        "classmoor": 3,
+        "notewren": 0.5,
+        "trackfinch": 2
+      }
+    },
+    {
+      "chapter": "Security and platform",
+      "label": "Dependency install without a lockfile in Dockerfiles",
+      "dir": "down",
+      "values": {
+        "billfern": 0,
+        "classmoor": 0,
+        "notewren": 1,
+        "trackfinch": 0
+      },
+      "points": {
+        "billfern": 2.0,
+        "classmoor": 2.0,
+        "notewren": 0,
+        "trackfinch": 2.0
+      }
+    },
+    {
+      "chapter": "Security and platform",
+      "label": "Metrics, tracing, alerts",
+      "dir": "up",
+      "values": {
+        "billfern": 1,
+        "classmoor": 2,
+        "notewren": 0,
+        "trackfinch": 2
+      },
+      "grade": "none=0, one or two of the three=1, all three=2",
+      "points": {
+        "billfern": 1,
+        "classmoor": 2.5,
+        "notewren": 0,
+        "trackfinch": 2.5
+      }
+    }
+  ],
+  "dropped": [
+    {
+      "label": "Test files the runner does not collect",
+      "reason": "the Go test runner lists packages, not files, so the row cannot use one rule for notewren's sync-server"
+    },
+    {
+      "label": "Key material or secret in source or frontend bundle",
+      "reason": "all tie"
+    },
+    {
+      "label": "Deployment manifests that run as non-root with a read-only root filesystem",
+      "reason": "n/a for notewren"
+    },
+    {
+      "label": "Liveness and readiness probes",
+      "reason": "n/a for notewren"
+    }
+  ],
+  "generated_at": "2026-11-29T13:51:29+00:00"
+}
