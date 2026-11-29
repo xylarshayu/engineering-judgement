@@ -1,0 +1,111 @@
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SCRIPT = os.path.join(ROOT, "skills", "engineering-judgement", "scripts", "anonymize.py")
+sys.path.insert(0, os.path.dirname(SCRIPT))
+
+import anonymize  # noqa: E402
+
+HEADER = "product\trepo\tbranch\tcommit\tdate\n"
+
+
+class Workspace(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.dir = self.tmp.name
+
+    def path(self, *parts):
+        return os.path.join(self.dir, *parts)
+
+    def write(self, rel, content, mode="w"):
+        p = self.path(rel)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, mode) as f:
+            f.write(content)
+        return p
+
+    def run_cli(self, manifest_rows, *extra, mapfile="private/map.json", seed="s"):
+        self.write("MANIFEST.tsv", HEADER + "".join(f"{p}\t{r}\tmain\tabc\t2026\n" for p, r in manifest_rows))
+        return subprocess.run(
+            [sys.executable, SCRIPT, "--manifest", self.path("MANIFEST.tsv"), "--in", self.path("reports"),
+             "--out", self.path("bundle"), "--map", self.path(mapfile), "--seed", seed, *extra],
+            capture_output=True, text=True)
+
+    def alias(self, product):
+        with open(self.path("private/map.json")) as f:
+            return json.load(f)["aliases"][product]
+
+
+class AnonymizeTest(Workspace):
+    def test_overlapping_names(self):
+        aliases = anonymize.alias_map(["core", "core-api"], "s")
+        terms = {"core": ["core"], "core-api": ["core-api"]}
+        out = anonymize.anonymize("core and core-api and Core, but score and core2 stay", terms, aliases)
+        self.assertEqual(out, f"{aliases['core']} and {aliases['core-api']} and {aliases['core']}, "
+                              "but score and core2 stay")
+
+    def test_repo_names_numbered(self):
+        out = anonymize.anonymize("web, api and acme", {"acme": ["acme", "api", "web"]}, {"acme": "Project-A"},
+                                  {"acme": ["api", "web"]})
+        self.assertEqual(out, "Project-A repo 2, Project-A repo 1 and Project-A")
+
+    def test_leaks_use_boundaries(self):
+        self.assertEqual(anonymize.leaks("score Core", {"": ["core"]}), ["core"])
+        self.assertEqual(anonymize.leaks("score", {"": ["core"]}), [])
+
+    def test_order_not_folder_order(self):
+        names = ["a", "b", "c", "d"]
+        orders = [[m[n] for n in names] for m in (anonymize.alias_map(names, s) for s in ("s1", "s2", "s3"))]
+        letters = ["Project-A", "Project-B", "Project-C", "Project-D"]
+        self.assertTrue(any(o != letters for o in orders))
+        self.assertEqual(sorted(orders[0]), letters)
+
+    def test_paths_masked(self):
+        self.write("reports/Acme/r.md", "see /tmp/x/acme-web/src and Acme\n")
+        res = self.run_cli([("Acme", "acme-web")], "--mask", "/tmp/x")
+        self.assertEqual(res.returncode, 0, res.stderr)
+        alias = self.alias("Acme")
+        with open(self.path("bundle", alias, "r.md")) as f:
+            self.assertEqual(f.read(), f"see <ROOT>/{alias} repo 1/src and {alias}\n")
+
+    def test_leak_exits_nonzero(self):
+        self.write("reports/r.md", "uses Zebra internally\n")
+        extra = self.write("extra.txt", "# comment\n\nZebra\n")
+        res = self.run_cli([("Acme", "acme-web")], "--extra-terms", extra)
+        self.assertEqual(res.returncode, 1)
+        self.assertIn("r.md: zebra", res.stderr)
+        self.assertTrue(os.path.exists(self.path("bundle", "r.md")))
+
+    def test_extra_term_with_product_is_replaced(self):
+        self.write("reports/r.md", "Zebra tool\n")
+        extra = self.write("extra.txt", "Acme\tZebra\n")
+        res = self.run_cli([("Acme", "acme-web")], "--extra-terms", extra)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        with open(self.path("bundle", "r.md")) as f:
+            self.assertEqual(f.read(), f"{self.alias('Acme')} tool\n")
+
+    def test_map_outside_bundle(self):
+        self.write("reports/r.md", "x\n")
+        res = self.run_cli([("Acme", "acme-web")], mapfile="bundle/map.json")
+        self.assertEqual(res.returncode, 2)
+        self.assertFalse(os.path.exists(self.path("bundle")))
+
+    def test_names_anonymized_and_binary_skipped(self):
+        self.write("reports/Acme/acme-web.md", "ok\n")
+        self.write("reports/blob.bin", b"\xff\xfe\x00\x80", mode="wb")
+        res = self.run_cli([("Acme", "acme-web")])
+        self.assertEqual(res.returncode, 0, res.stderr)
+        alias = self.alias("Acme")
+        self.assertTrue(os.path.exists(self.path("bundle", alias, f"{alias} repo 1.md")))
+        self.assertFalse(os.path.exists(self.path("bundle", "blob.bin")))
+        self.assertIn("skipped binary: blob.bin", res.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()
