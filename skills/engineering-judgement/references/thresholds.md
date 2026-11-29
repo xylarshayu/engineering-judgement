@@ -2,7 +2,7 @@
 
 These bars are used only in solo mode, when one or two products are scored. Each used row scores 1 if the value meets the bar, 0.5 if it reaches the partial bar, and 0 otherwise. With three or more products the bars are not used; products are ranked against each other instead.
 
-A run may override any bar in `rows.json` by giving the row its own `threshold` with a reason. Text-valued rows are graded to a number first, using the grade scale in the reason column.
+A run may override any bar in `rows.json` by giving the row its own `threshold` with a reason. Every share is a percent from 0 to 100, so values in `rows.json` for share rows must use that scale. Text-valued rows are graded to a number first, using the grade scale in the reason column.
 
 | Chapter | Row | Dir | Meets | Partial | Reason |
 |---|---|---|---|---|---|
@@ -12,7 +12,7 @@ A run may override any bar in `rows.json` by giving the row its own `threshold` 
 | Code size and habits | App files of 500 lines or more, per 100 app files | down | 2 | 5 | A few large files are normal; many suggest missing structure. |
 | Code size and habits | `eslint-disable` per 1,000 app lines | down | 1 | 3 | Each one is a rule switched off. |
 | Code size and habits | Empty `catch {}` per 1,000 app lines | down | 0 | 1 | Swallowed errors hide failures. |
-| Type safety | TypeScript share of JS and TS lines | up | 0.95 | 0.7 | Almost all code should be typed. |
+| Type safety | TypeScript share of JS and TS lines | up | 95 | 70 | Percent (0 to 100). Almost all code should be typed. |
 | Type safety | `as any` per 1,000 TypeScript lines | down | 1 | 5 | Each one turns off checking at that point. |
 | Type safety | `: any`, `<any>`, `any[]` per 1,000 TypeScript lines | down | 2 | 10 | Same cost as `as any`, written as an annotation. |
 | Type safety | `as unknown as` per 1,000 TypeScript lines | down | 0.5 | 2 | A double cast forces a type the compiler rejects. |
@@ -28,8 +28,8 @@ A run may override any bar in `rows.json` by giving the row its own `threshold` 
 | Tests run | Format check failures | down | 0 | 5 | A formatted codebase should pass its own check. |
 | Tests run | Test files the runner does not collect | down | 0 | 2 | Tests that never run protect nothing. |
 | Tests run | Literal or missing assertions | down | 0 | 3 | A test that asserts nothing real proves nothing. |
-| Tests run | Line coverage, weighted by lines | up | 70 | 40 | Percent. Seventy meets; forty is partial. |
-| CI and gating | Repos with a CI workflow on the branch read | up | 1 | 0.5 | Share of repos; every repo should have CI. |
+| Tests run | Line coverage, weighted by lines | up | 70 | 40 | Percent (0 to 100). Seventy meets; forty is partial. |
+| CI and gating | Repos with a CI workflow on the branch read | up | 100 | 50 | Percent of repos (0 to 100); every repo should have CI. |
 | CI and gating | Required checks and reviews before merge | up | 2 | 1 | Grade scale: none=0, checks or reviews=1, both=2. |
 | Security and platform | Caller identity checked by the server in every service | up | 2 | 1 | Grade scale: no=0, some services=1, every service=2. |
 | Security and platform | Where the frontend keeps the access token | up | 2 | 1 | Grade scale: script-readable storage=0, mixed=1, http-only cookie or memory=2. |

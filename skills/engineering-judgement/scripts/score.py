@@ -7,7 +7,6 @@ import sys
 from datetime import datetime, timezone
 
 DIR_RE = re.compile(r'^\s*(?:<span title="[^"]*">)?([↑↓◦])(?:</span>)?\s*')
-BOLD_RE = re.compile(r"^(\s*)\*\*(.*)\*\*(\s*)$")
 
 
 def beats(direction, a, b):
@@ -92,8 +91,31 @@ def to_markdown(result, products):
 
 
 def split_cells(line):
-    """Return the cells between the outer pipes, unstripped."""
-    return line.strip()[1:-1].split("|")
+    """Cells between the outer pipes, unstripped; ignores `\\|` and pipes inside backtick spans."""
+    cells, cur, in_code, i = [], "", False, 0
+    body = line.strip()[1:-1]
+    while i < len(body):
+        ch = body[i]
+        if ch == "\\" and body[i + 1:i + 2] == "|":
+            cur += "\\|"
+            i += 1
+        elif ch == "`":
+            in_code = not in_code
+            cur += ch
+        elif ch == "|" and not in_code:
+            cells.append(cur)
+            cur = ""
+        else:
+            cur += ch
+        i += 1
+    return cells + [cur]
+
+
+def unbold(cell):
+    s = cell.strip()
+    if len(s) > 4 and s.startswith("**") and s.endswith("**") and "**" not in s[2:-2]:
+        return cell.replace(s, s[2:-2])
+    return cell
 
 
 def best_products(r, products, comparative):
@@ -118,16 +140,18 @@ def bold(text, result, products):
             continue
         m = DIR_RE.match(cells[0])
         if m and header:
+            if len(cells) != len(header):
+                sys.exit(f"bold: row '{cells[0][m.end():].strip()}' has {len(cells)} cells, header has {len(header)}")
             facts.append((i, cells[0][m.end():].strip(), header, cells))
 
     for i, _, header, cells in facts:
         for j, c in enumerate(cells):
-            if j and BOLD_RE.match(c):
-                cells[j] = BOLD_RE.sub(r"\1\2\3", c)
+            if j:
+                cells[j] = unbold(c)
 
     comparative = result["mode"] == "comparative"
     for r in result["used"]:
-        matches = [f for f in facts if f[1] == r["label"]]
+        matches = [f for f in facts if f[1] == r["label"] or f[1].startswith(r["label"] + " [")]
         if len(matches) != 1:
             sys.exit(f"bold: label '{r['label']}' matches {len(matches)} rows in the plan, need exactly 1")
         i, _, header, cells = matches[0]

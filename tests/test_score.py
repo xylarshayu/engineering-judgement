@@ -31,6 +31,12 @@ class ScoreTests(unittest.TestCase):
         r = run(list("ABC"), row("x", {"A": 1, "B": 2, "C": 3}, dir="down"))
         self.assertEqual(r["used"][0]["points"], {"A": 2, "B": 1, "C": 0})
 
+    def test_chapter_scaling_five_products(self):
+        names = list("ABCDE")
+        r = run(names, row("x", dict(zip(names, [1, 2, 3, 4, 5]))))
+        self.assertEqual(r["chapters"]["Code"]["E"], 10.0)
+        self.assertEqual(r["chapters"]["Code"]["A"], 0.0)
+
     def test_chapter_scaling_three_products(self):
         r = run(list("ABC"), row("x", {"A": 3, "B": 2, "C": 1}))
         self.assertEqual(r["chapters"]["Code"], {"A": 10.0, "B": 5.0, "C": 0.0})
@@ -115,6 +121,38 @@ class BoldTests(unittest.TestCase):
                 '| <span title="d">↑</span> Tests per line | 0.2 | 0.5 |\n')
         out = score.bold(plan, score.score(rows), rows["products"])
         self.assertIn("Tests per line | 0.2 | **0.5** |", out)
+
+    def test_label_with_suffix_and_prefix_collision(self):
+        rows = {"products": ["Alpha", "Beta", "Gamma"], "rows": [
+            row("Typecheck", {"Alpha": 2, "Beta": 1, "Gamma": 0}),
+            row("Lint errors", {"Alpha": 1, "Beta": 2, "Gamma": 3}, dir="down"),
+            row("Lint errors in CI", {"Alpha": 3, "Beta": 2, "Gamma": 1}, dir="down")]}
+        plan = ("| Row | Alpha | Beta | Gamma |\n|---|---|---|---|\n"
+                '| <span title="d">↑</span> Typecheck [ran] | 2 | 1 | 0 |\n'
+                '| <span title="d">↓</span> Lint errors in CI | 3 | 2 | 1 |\n'
+                '| <span title="d">↓</span> Lint errors | 1 | 2 | 3 |\n')
+        out = score.bold(plan, score.score(rows), rows["products"])
+        self.assertIn("Typecheck [ran] | **2** | 1 | 0 |", out)
+        self.assertIn("Lint errors in CI | 3 | 2 | **1** |", out)
+        self.assertIn("Lint errors | **1** | 2 | 3 |", out)
+
+    def test_pipes_in_code_and_escaped_do_not_shift_columns(self):
+        rows = {"products": ["Alpha", "Beta", "Gamma"], "rows": [
+            row("Pipes `a|b` and \\|", {"Alpha": 1, "Beta": 2, "Gamma": 3})]}
+        plan = ("| Row | Alpha | Beta | Gamma |\n|---|---|---|---|\n"
+                '| <span title="d">↑</span> Pipes `a|b` and \\| | 1 | 2 | 3 |\n')
+        out = score.bold(plan, score.score(rows), rows["products"])
+        self.assertTrue(out.rstrip().endswith("| 1 | 2 | **3** |"))
+
+    def test_cell_count_mismatch_fails(self):
+        plan = PLAN.replace("Tests per line | 0.2 |", "Tests per line | 0.2 | 9 |")
+        with self.assertRaisesRegex(SystemExit, "Tests per line"):
+            score.bold(plan, score.score(self.rows()), self.rows()["products"])
+
+    def test_unbold_only_whole_cell_wrapper(self):
+        plan = PLAN.replace("| **x** |", "| **a** and **b** |")
+        out = score.bold(plan, score.score(self.rows()), self.rows()["products"])
+        self.assertIn("| **a** and **b** |", out)
 
     def test_label_ambiguity_fails(self):
         plan = PLAN + '| <span title="d">↑</span> Tests per line | 1 | 2 | 3 |\n'
