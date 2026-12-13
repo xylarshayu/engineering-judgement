@@ -2,6 +2,14 @@
 
 An agent skill that evaluates the engineering of one or more software products from their code, CI and real test runs, and writes three self-contained HTML pages: **Methodology**, **Engineering Facts** and **Engineering Health**.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/health-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/health-light.png">
+  <img alt="The Engineering Health page: a table of engineering, design and combined scores for four products, followed by the five findings that matter most, each pointing at the chapter that backs it." src="docs/images/health-light.png">
+</picture>
+
+<sub>The Engineering Health page from the synthetic [comparative example](skills/engineering-judgement/examples/comparative/): four invented products. Pages are rendered by the `present` skill from [local-visual-plan](https://github.com/xylarshayu/local-visual-plan).</sub>
+
 It is built to be trusted rather than to sound confident. Every fact names its source and how it was found. Suites are run where the user allows installs, and a suite that cannot run is recorded with its reason. Every score is challenged by a separate session before it counts, on a different model where the tool offers one. Judges compare products blind, the scoring rule is fixed before any score exists, and a validator checks the run folder before anything is shared.
 
 ## Install
@@ -23,19 +31,25 @@ The agent asks before installing any dependencies, runs the stages, and stops wh
 
 ## The three pages
 
-Screenshots from the synthetic [comparative example](skills/engineering-judgement/examples/comparative/); there is also a [solo example](skills/engineering-judgement/examples/solo/).
+Every screenshot here is from the synthetic [comparative example](skills/engineering-judgement/examples/comparative/), rendered from the `plan.md` committed beside each page. There is also a [solo example](skills/engineering-judgement/examples/solo/).
 
 **Methodology.** Repos, branches and commits, which model did each job, how each score was challenged, the fairness rules and the limits. It states no result, so it can be judged before the results are seen.
 
-![Methodology page](docs/images/methodology.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/methodology-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/methodology-light.png">
+  <img alt="The Methodology page: a table of every stage of the run with how many sessions it used, which model family ran it, and what code access it had. Judges read anonymized reports only." src="docs/images/methodology-light.png">
+</picture>
 
 **Engineering Facts.** Facts only, no judgement: code size and habits, type safety, tests actually run, CI and merge gating, security and platform. Every cell is tagged `[read]`, `[ran]`, `[script]` or `[inferred]`, every row says whether higher or lower is better, and a final chapter scores the rows by a mechanical rule.
 
-![Engineering Facts page](docs/images/facts.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/facts-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/facts-light.png">
+  <img alt="The Engineering Facts page: a per-product table of type-safety rates such as as-any casts per 1,000 TypeScript lines, each row tagged with how it was measured and whether higher or lower is better." src="docs/images/facts-light.png">
+</picture>
 
-**Engineering Health.** The judged result on 13 engineering-system and 8 design dimensions, on a calibrated 1 to 10 scale: the hardest problems, proportionality, best and worst, first fixes, and an appendix from which every cell can be recomputed.
-
-![Engineering Health page](docs/images/health.png)
+**Engineering Health.** The judged result on 13 engineering-system and 8 design dimensions, on a calibrated 1 to 10 scale: the hardest problems, proportionality, best and worst, first fixes, and an appendix from which every cell can be recomputed. The page is shown at the top of this README.
 
 ## Why it can be trusted
 
@@ -68,6 +82,16 @@ Every run meets these eleven properties, and each leaves an artifact that shows 
 ## How it runs
 
 The skill fixes the properties and the artifacts, not the mechanism. [`stages.md`](skills/engineering-judgement/references/stages.md) lists the stages and [`orchestration.md`](skills/engineering-judgement/references/orchestration.md) shows how to map them onto parallel subagents, a workflow engine, or one session at a time. [`workflows/claude-code.js`](skills/engineering-judgement/workflows/claude-code.js) is one worked mapping for Claude Code. It is an example, not a requirement.
+
+## Tests
+
+```bash
+python3 -m unittest discover -s tests
+```
+
+138 unit tests cover the scripts (line and habit counts, type-safety counts, scoring, the anonymizer and the run validator) against small synthetic git repos built in a temp folder. The tests that render a page or drive the workflow are skipped when Node or the `present` renderer is missing. `scripts/check_run.py` passes on both committed examples.
+
+[Trigger evals](evals/README.md) check that the skill fires on the right requests and stays quiet on near misses. Behaviour evals, which would check that a whole run meets the properties, are a known gap.
 
 ## Languages and contributing
 
