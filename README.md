@@ -2,17 +2,15 @@
 
 An agent skill that evaluates the engineering of one or more software products from their code, CI and real test runs, and writes three self-contained HTML pages: **Methodology**, **Engineering Facts** and **Engineering Health**.
 
-The repository's tooling targets Claude Code: the trigger evals drive the `claude` CLI, and the one worked workflow is for Claude Code. Other agent tools that load skills can follow the same instructions, but no mapping for them is included yet.
-
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/health-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="docs/images/health-light.png">
   <img alt="The Engineering Health page of the synthetic example: a table of engineering, design and combined scores for four invented products, followed by the five findings that matter most, each pointing at the chapter that backs it." src="docs/images/health-light.png">
 </picture>
 
-<sub>From the [comparative example](skills/engineering-judgement/examples/comparative/). The four products, their code, numbers and findings were made up by hand to show the format; this is not the output of a real evaluation. The page itself was rendered by the real `present` renderer from the committed `plan.md`.</sub>
+<sub>From the [comparative example](skills/engineering-judgement/examples/comparative/). The four products, their code, numbers and findings were made up by hand to show the format; this is not the output of a real evaluation. The page itself was rendered by the real `present` renderer from the committed `plan.md`. Chapters are marked P0 (read if nothing else), P1 (read before acting) or P2 (how it was done and where it can be wrong).</sub>
 
-Every fact names its source and how it was found. Suites are run where the user allows installs, and a suite that cannot run is recorded with its reason. Every score is challenged by a separate session before it counts, on a different model where the tool offers one. In comparative mode judges see letters, not product names. The scoring rule is fixed before any score exists, and a validator checks the run folder before anything is shared.
+Every fact names its source and how it was found, every score is challenged by a separate session before it counts, and a validator checks the run folder before anything is shared. The eleven rules a run must hold, and how each one is held, are listed [below](#properties-every-run-must-hold).
 
 The skill was generalized from an earlier real evaluation. The failures seen in that run, and the rules added to prevent them, are in [`lessons.md`](skills/engineering-judgement/references/lessons.md); its results are not in this repository.
 
@@ -25,7 +23,9 @@ npx skills add xylarshayu/local-visual-plan --skill present
 
 `npx skills add` runs the open `skills` CLI, which installs agent skills from a GitHub repository. The second line installs `present`, which renders the pages.
 
-The scripts need Python 3 and use only the standard library. Node is needed only to render pages with `present`. CI runs on Python 3.12 and Node 22.
+The scripts need Python 3 and use only the standard library. Node is needed only to render pages with `present`. Tested on Python 3.12 and Node 22.
+
+The repository's tooling targets Claude Code: the trigger evals drive the `claude` CLI, and the one worked workflow is for Claude Code. Other agent tools that load skills can follow the same instructions, but no mapping for them is included yet.
 
 ## Quick start
 
@@ -35,7 +35,7 @@ Clone each product's repos as `./code/<product>/<repo>`, then ask your agent:
 
 The product names are placeholders; use your own folder names.
 
-The agent asks before installing any dependencies, runs the stages, and stops when `check_run.py` passes. With three or more products it ranks them against each other (comparative mode). With one or two it scores the facts against the written bars in [`thresholds.md`](skills/engineering-judgement/references/thresholds.md) and the judged dimensions against written anchors (5 typical, 8 strong professional team, 10 exemplary), with no ranking (solo mode).
+The agent asks before installing any dependencies, runs the stages, and finishes by running `check_run.py`; a run is done only when that exits 0. With three or more products it ranks them against each other (comparative mode). With one or two it scores the facts against the written bars in [`thresholds.md`](skills/engineering-judgement/references/thresholds.md) and the judged dimensions against written anchors (5 typical, 8 strong professional team, 10 exemplary), with no ranking (solo mode): blind lettering hides nothing with so few products, so two products are shown side by side but each is read against the bars, not against the other.
 
 ## The three pages
 
@@ -69,11 +69,11 @@ Both examples are synthetic: the products, code, numbers and findings were made 
 | 8 | **Scoring rule fixed first**, time-stamped before any score, and every cell recomputable. |
 | 9 | **Every page source-checked** by a separate session. Findings are accepted or rejected on the evidence, whichever product they help. |
 | 10 | **No stage knows who asked.** No stage is told who requested the run or which product they care about. |
-| 11 | **Clean final render.** No change highlights and no local paths in the pages. |
+| 11 | **Clean final render.** No change highlights and no home or temp paths in the pages. |
 
 How each is held:
 
-- **Checked by `scripts/check_run.py`:** properties 2 (the `git status` recorded for each repo after its runs is empty), 3 (every facts row tagged, no "not checked" cell), 7 (no product name or listed term in the judging bundle), 8 (the time stamp order, and every scorecard line present in the Health page), 9 (a check file with dispositions for every page) and 11. A run is done only when it exits 0. For 7 and 9 the script checks that the artifact exists and has the right shape; it cannot judge the quality of a check.
+- **Checked by `scripts/check_run.py`:** properties 2 (every saved command run records an empty `git status`), 3 (every facts row tagged, no "not checked" cell), 7 (no product name or listed term in the judging bundle), 8 (the time stamp order, and every scorecard line present in the Health page), 9 (a check file with dispositions for every page) and 11 (no change markers, and none of a fixed list of home and temp path prefixes). A run is done only when it exits 0. The script has blind spots. For 2 it reads only the run records that exist, so a folder with none passes, as both committed examples do. For 7 it finds only the names it was given. For 9 it checks that the file exists and has the right shape; it cannot judge the quality of a check.
 - **Shown in the run records:** properties 4 and 5, in the saved command runs and in the dropped-rows table that `score.py` writes.
 - **Resting on the saved prompts:** properties 1, 6 and 10. The filled prompt for every stage is saved in the run folder, and it is the only evidence for these three.
 
@@ -84,7 +84,7 @@ How each is held:
 - **A snapshot** of the checked-out branches at the recorded commits. It does not see production telemetry, incidents, delivery speed or business value.
 - **It runs the targets' code.** Installing dependencies and running tests executes the repos' own install and test scripts, and writes dependencies and build output into the local clone. Use a container or VM for code you do not trust. The agent asks before installing anything.
 - **Path masking has a gap.** `anonymize.py` replaces the `--mask` path as given and its fully resolved form. A path written through a different symlink route is left in the judging bundle. On macOS this happens with temp folders, because `/var` is a link to `/private/var`. `check_run.py` looks for local paths in the pages, not in the bundle.
-- **Cost.** With the reference Claude Code workflow, a run starts at least 6 agent sessions per product (facts, three evaluators, two verifiers) plus 20 more in comparative mode or 16 in solo mode. Each repeated round adds two sessions: a source check repeated after a page's numbers, scores, ranks or claims change, or a bundle check repeated after a name leak.
+- **Cost.** With the reference Claude Code workflow, a run starts at least 6 agent sessions per product (facts, three evaluators, two verifiers) plus 20 more in comparative mode or 16 in solo mode: at least 44 sessions for four products, at least 22 for one. Each repeated round adds two sessions: a source check repeated after a page's numbers, scores, ranks or claims change, or a bundle check repeated after a name leak.
 
 ## How it runs
 
@@ -98,12 +98,14 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests
 
 138 unit tests cover the scripts (line and habit counts, type-safety counts, scoring, the anonymizer and the run validator) against small synthetic git repos built in a temp folder. The tests that render a page or drive the workflow are skipped when Node or the `present` renderer is missing. `scripts/check_run.py` passes on both committed examples.
 
+On Linux with Python 3.12 and Node 22 the run is green: 136 pass and the two page-render tests are skipped because `present` was not installed there. [`.github/workflows/tests.yml`](.github/workflows/tests.yml) runs the same commands on pushes to `main` and on pull requests, and skips the same two tests.
+
 On macOS two tests in `tests/test_anonymize.py` currently fail:
 
 - `test_output_collision_refused` expects two report files whose names differ only in case (`Acme.md` and `acme.md`) to be refused. The default macOS file system ignores case, so the test's second file replaces the first and there is no collision to refuse.
 - `test_mask_symlink_and_trailing_slash` fails because the temp folder is under `/var`, which is a link to `/private/var`. This is the masking gap described under Limits.
 
-Neither cause applies on Linux, where the CI workflow runs the suite.
+Neither cause applies on Linux.
 
 [Trigger evals](evals/README.md) check that the skill fires on the right requests and stays quiet on near misses. Behaviour evals, which would check that a whole run meets the properties, are a known gap.
 
